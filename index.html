@@ -4,8 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070B14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ALVA N3" />
   <meta name="description" content="Kalkulator estimasi konsumsi baterai motor listrik ALVA N3 Next Gen untuk harian Jabodetabek, acuan 0,80 km/% @ 135 kg, model Kurva U kecepatan, kalibrasi GPS, dan integrasi Google Maps 3 mode." />
-  <title>ALVA N3 Next Gen — Kalkulator Baterai Jabodetabek (v3.6)</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070B14'/%3E%3Crect x='10' y='10' width='44' height='44' rx='12' fill='%2322D3EE'/%3E%3Cpolygon points='35 16 20 35 32 35 29 48 44 29 32 29' fill='%23062129'/%3E%3C/svg%3E" />
+  <title>ALVA N3 Next Gen — Kalkulator Baterai Jabodetabek (v3.7 PWA)</title>
   <style>
     /* =====================================================================
        DESIGN TOKENS — COCKPIT EV MODERN v1 (100% INLINE, TANPA CDN)
@@ -113,6 +120,7 @@
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
     }
 
     .header-inner {
@@ -700,6 +708,30 @@
     .badge-muted { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
 
     /* =====================================================================
+       PWA PACK CARD
+       ===================================================================== */
+    .pwa-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .pwa-icon-canvas {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+      background: #070B14;
+    }
+
+    /* =====================================================================
        TABLES & LISTS
        ===================================================================== */
     .table-wrap {
@@ -922,10 +954,13 @@
         </div>
         <div class="brand-text">
           <h1>ALVA N3 Next Gen</h1>
-          <p id="header-subtitle">v3.6 · Acuan 0,80 km/% @ 135 kg</p>
+          <p id="header-subtitle">v3.7 PWA · Acuan 0,80 km/% @ 135 kg</p>
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn btn-sm btn-primary hidden" id="btn-header-install" title="Instal aplikasi ke layar utama">
+          Instal App
+        </button>
         <button type="button" class="header-badge mono" id="header-baseline-badge" title="Buka Kalibrasi">
           0,80 km/% @ 135 kg
         </button>
@@ -998,7 +1033,7 @@
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <section id="tab-kalkulator" class="tab-panel active">
       <div class="calc-layout">
-        <!-- KOLOM KANAN (STICKY DI DESKTOP, MUNCUL DI ATAS PADA HP VIA ORDER) -->
+        <!-- KOLOM KANAN (STICKY DI DESKTOP) -->
         <div class="sticky-col">
           <div class="card hero-card">
             <div class="hero-top">
@@ -1657,6 +1692,55 @@
          TAB 5: DATA & QA
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <section id="tab-dataqa" class="tab-panel">
+      <!-- PAKET FILE PWA & STATUS INSTALASI -->
+      <div class="card" style="border-color:rgba(34,211,238,0.4);">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Instalasi PWA &amp; Generator File GitHub Pages</h2>
+            <p class="card-sub">Unduh 4 file pendukung PWA agar aplikasi di <span class="mono">reynard2700.github.io/alva-n3/</span> tampil <em>fullscreen</em> &amp; jalan offline penuh.</p>
+          </div>
+          <span class="badge badge-accent mono" id="pwa-display-badge">Browser Biasa</span>
+        </div>
+
+        <div class="pwa-preview-row">
+          <canvas id="pwa-icon-preview" class="pwa-icon-canvas" width="192" height="192" aria-label="Pratinjau ikon aplikasi ALVA N3"></canvas>
+          <div style="flex:1; min-width:200px;">
+            <div style="font-size:0.86rem; font-weight:700; margin-bottom:4px;">Status Service Worker &amp; Instalasi</div>
+            <div class="flex-gap" style="margin-bottom:6px;">
+              <span class="badge badge-warn" id="pwa-sw-status">Mengecek...</span>
+              <span class="badge badge-muted" id="pwa-install-status">Siap dari menu browser</span>
+            </div>
+            <div class="hint">
+              Upload <strong>5 file</strong> ke root repo GitHub Pages Anda: <span class="mono">index.html</span> (file ini), <span class="mono">manifest.json</span>, <span class="mono">sw.js</span>, <span class="mono">icon-192.png</span>, dan <span class="mono">icon-512.png</span>.
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary hidden" id="btn-card-install">Instal Aplikasi</button>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label for="inp-pwa-path">Path Repository GitHub Pages (untuk manifest.json)</label>
+          <input id="inp-pwa-path" class="input mono" type="text" value="/alva-n3/" placeholder="/alva-n3/" />
+          <span class="hint">Biarkan <span class="mono">/alva-n3/</span> untuk <span class="mono">reynard2700.github.io/alva-n3/</span> (atau ganti ke <span class="mono">/</span> jika memakai domain root).</span>
+        </div>
+
+        <div class="flex-gap" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-primary" id="btn-dl-manifest">Unduh manifest.json</button>
+          <button type="button" class="btn btn-primary" id="btn-dl-sw">Unduh sw.js</button>
+          <button type="button" class="btn btn-safe" id="btn-dl-icon192">Unduh icon-192.png</button>
+          <button type="button" class="btn btn-safe" id="btn-dl-icon512">Unduh icon-512.png</button>
+        </div>
+
+        <div class="flex-gap">
+          <button type="button" class="btn btn-sm" id="btn-copy-manifest">Salin Teks manifest.json</button>
+          <button type="button" class="btn btn-sm" id="btn-copy-sw">Salin Teks sw.js</button>
+        </div>
+
+        <div id="pwa-copy-fallback-wrap" class="hidden" style="margin-top:10px;">
+          <label class="hint" id="pwa-copy-fallback-label" for="pwa-copy-fallback-text">Salin manual kode di bawah:</label>
+          <textarea id="pwa-copy-fallback-text" class="textarea mono" readonly style="min-height:130px; font-size:0.74rem;"></textarea>
+        </div>
+      </div>
+
       <div class="grid-3" style="margin-bottom:14px;">
         <div class="card" style="margin-bottom:0; border-color:rgba(16,185,129,0.4);">
           <span class="badge badge-safe" style="margin-bottom:8px;">Data Pemilik (Empiris)</span>
@@ -1737,10 +1821,10 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Self-Test Audit Rumus Otomatis</h2>
-            <p class="card-sub">13 pengujian unit dijalankan langsung di browser untuk memastikan rumus bebas bug.</p>
+            <p class="card-sub">14 pengujian unit dijalankan langsung di browser untuk memastikan rumus &amp; generator PWA bebas bug.</p>
           </div>
           <div class="flex-gap">
-            <span class="badge badge-safe mono" id="selftest-score">0 / 13 PASS</span>
+            <span class="badge badge-safe mono" id="selftest-score">0 / 14 PASS</span>
             <button type="button" class="btn btn-sm btn-primary" id="btn-run-selftest">Jalankan Ulang Tes</button>
           </div>
         </div>
@@ -1762,7 +1846,7 @@
   </main>
 
   <footer class="app-footer">
-    ALVA N3 Next Gen — Kalkulator Baterai Jabodetabek (v3.6 · Mandiri Offline, tanpa CDN eksternal).<br />
+    ALVA N3 Next Gen — Kalkulator Baterai Jabodetabek (v3.7 PWA-Ready · Mandiri Offline, tanpa CDN eksternal).<br />
     Seluruh prediksi selalu berupa rentang estimasi (Min — Perkiraan — Maks), bukan jaminan mutlak jarak tempuh.
   </footer>
 
@@ -1774,7 +1858,7 @@
       'use strict';
 
       // =================================================================
-      // 1. KONSTANTA & KEY LOCALSTORAGE (dipertahankan dari v3.5 agar log aman)
+      // 1. KONSTANTA & KEY LOCALSTORAGE (dipertahankan dari v3.5/v3.6 agar log aman)
       // =================================================================
       const KEYS = {
         state: 'alva_n3_v35_state',
@@ -1802,14 +1886,15 @@
       const WEATHER_LABELS = { tailwind: 'Searah Angin', normal: 'Normal', headwind: 'Hujan / Lawan Angin' };
 
       const MANUAL_CHECKLIST_ITEMS = [
+        { id: 'pwa_install', title: 'Instalasi PWA Fullscreen di HP Asli', desc: 'Upload 5 file ke GitHub Pages (/alva-n3/), lalu uji instal dari Chrome (Android) atau Safari (iPhone).' },
+        { id: 'pwa_offline', title: 'Uji Mode Offline Penuh (Airplane Mode)', desc: 'Buka sekali saat online, aktifkan mode pesawat, tutup paksa app, lalu buka lagi dari ikon layar utama.' },
         { id: 'gmaps_deeplink', title: 'Deep-link Google Maps Mode Motor (Hindari Tol)', desc: 'Pastikan tombol membuka aplikasi Google Maps HP asli dengan opsi hindari tol aktif.' },
         { id: 'gmaps_embed', title: 'Embed Iframe Google Maps', desc: 'Coba muat Mode 2 di jaringan Wi-Fi dan seluler HP asli.' },
         { id: 'gmaps_api', title: 'API Key Google Maps Pribadi (Opsional)', desc: 'Hanya jika Anda memakai Mode 3 dengan key sendiri dan pembatasan HTTP referrer.' },
-        { id: 'gps_perm', title: 'Tombol GPS Saya (Izin Lokasi)', desc: 'Membutuhkan HTTPS atau hosting aman dan persetujuan izin lokasi perangkat.' },
+        { id: 'gps_perm', title: 'Tombol GPS Saya (Izin Lokasi)', desc: 'Membutuhkan HTTPS (GitHub Pages sudah HTTPS) dan persetujuan izin lokasi perangkat.' },
         { id: 'mobile_ui', title: 'Tampilan HP 360–430 px & Mode Terang Outdoor', desc: 'Periksa tidak ada teks terpotong atau geser horizontal saat dipakai di luar ruangan.' },
         { id: 'field_logs', title: 'Minimal 3 Perjalanan Nyata (ΔSoC ≥ 15%)', desc: 'Catat jarak GPS, durasi, beban, dan SoC untuk mempersempit margin error dari ±12%.' },
-        { id: 'bms_low', title: 'Uji Segmen SoC Rendah (< 30%)', desc: 'Amati apakah persentase baterai turun lebih cepat saat mendekati habis.' },
-        { id: 'offline_save', title: 'Simpan & Akses Offline / Layar Utama HP', desc: 'Uji persistensi data localStorage setelah browser ditutup penuh.' }
+        { id: 'bms_low', title: 'Uji Segmen SoC Rendah (< 30%)', desc: 'Amati apakah persentase baterai turun lebih cepat saat mendekati habis.' }
       ];
 
       // =================================================================
@@ -1817,10 +1902,10 @@
       // =================================================================
       function getDefaultState() {
         return {
-          schemaVersion: '3.6',
+          schemaVersion: '3.7',
           theme: 'dark',
           activeTab: 'kalkulator',
-          // Acuan empiris pemilik (v3.4/v3.5)
+          // Acuan empiris pemilik
           refRiderKg: 90,
           refPassengerKg: 40,
           refCargoKg: 5,
@@ -1849,7 +1934,9 @@
           // Google Maps form
           gmOrigin: '',
           gmDest: '',
-          gmVia: ''
+          gmVia: '',
+          // PWA base path
+          pwaBasePath: '/alva-n3/'
         };
       }
 
@@ -1947,11 +2034,11 @@
       }
 
       // =================================================================
-      // 4. STATE INISIALISASI (migrasi satu kali v3.6: kunci 0,80 km/% tanpa hapus log)
+      // 4. STATE INISIALISASI (migrasi aman: tidak menimpa data v3.6!)
       // =================================================================
       let state = Object.assign(getDefaultState(), storageGet(KEYS.state, {}));
-      if (state.schemaVersion !== '3.6') {
-        state.schemaVersion = '3.6';
+      const prevVer = parseFloat(state.schemaVersion || '0');
+      if (!Number.isFinite(prevVer) || prevVer < 3.6) {
         state.refEffKmPerPct = 0.80;
         state.baselineSource = 'owner';
         state.refRiderKg = 90;
@@ -1959,8 +2046,11 @@
         state.refCargoKg = 5;
         state.refSpeedKmh = 40;
         state.allowLowDeltaLogs = false;
-        storageSet(KEYS.state, state);
       }
+      if (!state.pwaBasePath) state.pwaBasePath = '/alva-n3/';
+      state.schemaVersion = '3.7';
+      storageSet(KEYS.state, state);
+
       let logs = storageGet(KEYS.logs, []);
       if (!Array.isArray(logs)) logs = [];
       let specs = storageGet(KEYS.specs, {
@@ -1968,7 +2058,7 @@
       });
       let checklist = storageGet(KEYS.checklist, {});
 
-      // State sementara UI (konfirmasi 2-klik tanpa confirm(), Google Maps API)
+      // State sementara UI
       let pendingClearLogs = false;
       let clearLogsTimer = null;
       let lastParsedPasteKm = null;
@@ -1976,6 +2066,7 @@
       let gmapsInstance = null;
       let gmapsDirectionsService = null;
       let gmapsDirectionsRenderer = null;
+      let deferredInstallPrompt = null;
 
       function saveState() { storageSet(KEYS.state, state); }
       function saveLogs() { storageSet(KEYS.logs, logs); }
@@ -1983,7 +2074,7 @@
       function saveChecklist() { storageSet(KEYS.checklist, checklist); }
 
       // =================================================================
-      // 5. MESIN HITUNG FISIKA v3.6 (ANTI DOUBLE-COUNT KETAT + KURVA U)
+      // 5. MESIN HITUNG FISIKA v3.7 (ANTI DOUBLE-COUNT KETAT + KURVA U)
       // =================================================================
       function getRefTotalKg(s) {
         const r = Math.max(0, Number(s.refRiderKg) || 0);
@@ -2001,9 +2092,6 @@
         const v = clamp(Number(speedKmh) || refSpeedKmh || 40, 5, 120);
         const vRef = Math.max(15, Number(refSpeedKmh) || 40);
         const r = v / vRef;
-        // Kurva U realistis motor listrik harian Jabodetabek:
-        // rugi idle/stop-and-go kecepatan rendah (0,25/r) + rolling (0,51) + aero (0,24*r^2)
-        // tepat 1,000x saat v === vRef, optimal ~32 km/jam (0,976x) pada acuan 40 km/jam
         return clamp(0.25 / r + 0.51 + 0.24 * r * r, 0.90, 1.45);
       }
 
@@ -2081,7 +2169,6 @@
         const avgPctPerKm = hasPool ? (sumEffSoc / sumDist) : NaN;
         const avgKmPerPct = hasPool ? (sumDist / sumEffSoc) : NaN;
 
-        // Margin error berbasis jumlah log valid ketat (jujur & konservatif)
         const nValid = validStrict.length;
         let margin = 0.12;
         if (nValid >= 5) margin = 0.06;
@@ -2101,7 +2188,6 @@
           margin = clamp(Math.max(margin, sdRel + 0.02), 0.05, 0.20);
         }
 
-        // Jika memakai log paksa ΔSoC < 15%, jangan izinkan margin turun di bawah ±12%
         const usingLowDelta = refState.allowLowDeltaLogs && activePool.some(function (x) { return !x.analysis.isValid; });
         if (usingLowDelta && margin < 0.12) {
           margin = 0.12;
@@ -2249,6 +2335,8 @@
       function applyTheme(theme) {
         state.theme = theme === 'light' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', state.theme);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', state.theme === 'light' ? '#F1F5F9' : '#070B14');
         const sun = $('icon-sun');
         const moon = $('icon-moon');
         if (sun && moon) {
@@ -2270,11 +2358,343 @@
         }
         saveState();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        if (tabId === 'dataqa') runSelfTests();
+        if (tabId === 'dataqa') {
+          drawAppIconToCanvas($('pwa-icon-preview'), 192);
+          updatePwaStatusBadges();
+          runSelfTests();
+        }
       }
 
       // =================================================================
-      // 7. RENDER SVG GRAFIK MURNI
+      // 7. GENERATOR PWA (manifest.json, sw.js, icon PNG & Service Worker)
+      // =================================================================
+      function normalizeBasePath(raw) {
+        let p = String(raw || '/alva-n3/').trim();
+        if (!p.startsWith('/')) p = '/' + p;
+        if (!p.endsWith('/')) p = p + '/';
+        return p.replace(/\/+/g, '/');
+      }
+
+      function buildManifestObject(basePath) {
+        const scopePath = normalizeBasePath(basePath);
+        return {
+          id: scopePath,
+          name: 'ALVA N3 Next Gen — Kalkulator Baterai',
+          short_name: 'ALVA N3',
+          description: 'Kalkulator estimasi konsumsi baterai motor listrik ALVA N3 Next Gen harian Jabodetabek (acuan 0,80 km/% @ 135 kg).',
+          lang: 'id',
+          dir: 'ltr',
+          start_url: scopePath,
+          scope: scopePath,
+          display: 'standalone',
+          orientation: 'portrait-primary',
+          background_color: '#070B14',
+          theme_color: '#070B14',
+          categories: ['utilities', 'navigation'],
+          icons: [
+            { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        };
+      }
+
+      function buildSwCode() {
+        return [
+          "const CACHE_NAME = 'alva-n3-pwa-v37';",
+          "const APP_SHELL = [",
+          "  './',",
+          "  './index.html',",
+          "  './manifest.json',",
+          "  './icon-192.png',",
+          "  './icon-512.png'",
+          "];",
+          "",
+          "self.addEventListener('install', (event) => {",
+          "  event.waitUntil(",
+          "    caches.open(CACHE_NAME).then((cache) =>",
+          "      Promise.all(",
+          "        APP_SHELL.map((url) =>",
+          "          cache.add(url).catch(() => null)",
+          "        )",
+          "      )",
+          "    )",
+          "  );",
+          "  self.skipWaiting();",
+          "});",
+          "",
+          "self.addEventListener('activate', (event) => {",
+          "  event.waitUntil(",
+          "    caches.keys().then((keys) =>",
+          "      Promise.all(",
+          "        keys",
+          "          .filter((key) => key !== CACHE_NAME)",
+          "          .map((key) => caches.delete(key))",
+          "      )",
+          "    )",
+          "  );",
+          "  self.clients.claim();",
+          "});",
+          "",
+          "self.addEventListener('fetch', (event) => {",
+          "  const req = event.request;",
+          "  if (req.method !== 'GET') return;",
+          "",
+          "  const url = new URL(req.url);",
+          "  if (url.origin !== self.location.origin) return;",
+          "",
+          "  if (req.mode === 'navigate') {",
+          "    event.respondWith(",
+          "      fetch(req)",
+          "        .then((res) => {",
+          "          if (res && res.status === 200) {",
+          "            const copy = res.clone();",
+          "            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));",
+          "          }",
+          "          return res;",
+          "        })",
+          "        .catch(() =>",
+          "          caches.match(req).then((cached) =>",
+          "            cached || caches.match('./index.html') || caches.match('./')",
+          "          )",
+          "        )",
+          "    );",
+          "    return;",
+          "  }",
+          "",
+          "  event.respondWith(",
+          "    caches.match(req).then((cached) => {",
+          "      const networkFetch = fetch(req)",
+          "        .then((res) => {",
+          "          if (res && res.status === 200) {",
+          "            const copy = res.clone();",
+          "            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));",
+          "          }",
+          "          return res;",
+          "        })",
+          "        .catch(() => cached || Response.error());",
+          "      return cached || networkFetch;",
+          "    })",
+          "  );",
+          "});"
+        ].join('\n');
+      }
+
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function drawAppIconToCanvas(canvas, size) {
+        if (!canvas || !canvas.getContext) return;
+        const s = size || 192;
+        canvas.width = s;
+        canvas.height = s;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Latar obsidian penuh (aman untuk Android maskable)
+        ctx.fillStyle = '#070B14';
+        ctx.fillRect(0, 0, s, s);
+
+        // Cahaya aksen lembut
+        const glow1 = ctx.createRadialGradient(s * 0.25, s * 0.2, s * 0.05, s * 0.25, s * 0.2, s * 0.65);
+        glow1.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
+        glow1.addColorStop(1, 'rgba(7, 11, 20, 0)');
+        ctx.fillStyle = glow1;
+        ctx.fillRect(0, 0, s, s);
+
+        const glow2 = ctx.createRadialGradient(s * 0.8, s * 0.82, s * 0.05, s * 0.8, s * 0.82, s * 0.58);
+        glow2.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+        glow2.addColorStop(1, 'rgba(7, 11, 20, 0)');
+        ctx.fillStyle = glow2;
+        ctx.fillRect(0, 0, s, s);
+
+        // Kotak ikon di tengah (dalam zona aman maskable 80%)
+        const boxSize = s * 0.60;
+        const boxX = (s - boxSize) / 2;
+        const boxY = (s - boxSize) / 2;
+        const grad = ctx.createLinearGradient(boxX, boxY, boxX + boxSize, boxY + boxSize);
+        grad.addColorStop(0, '#22D3EE');
+        grad.addColorStop(1, '#10B981');
+        drawRoundedRectPath(ctx, boxX, boxY, boxSize, boxSize, boxSize * 0.26);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Petir tajam di tengah
+        const cx = s * 0.5;
+        const cy = s * 0.5;
+        const sc = s / 192;
+        ctx.beginPath();
+        ctx.moveTo(cx + 10 * sc, cy - 38 * sc);
+        ctx.lineTo(cx - 28 * sc, cy + 7 * sc);
+        ctx.lineTo(cx - 2 * sc, cy + 7 * sc);
+        ctx.lineTo(cx - 10 * sc, cy + 38 * sc);
+        ctx.lineTo(cx + 28 * sc, cy - 7 * sc);
+        ctx.lineTo(cx + 2 * sc, cy - 7 * sc);
+        ctx.closePath();
+        ctx.fillStyle = '#062129';
+        ctx.fill();
+      }
+
+      function downloadIconPng(size, filename) {
+        const c = document.createElement('canvas');
+        drawAppIconToCanvas(c, size);
+        if (c.toBlob) {
+          c.toBlob(function (blob) {
+            if (!blob) { showToast('Gagal membuat gambar PNG', 'danger'); return; }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () {
+              URL.revokeObjectURL(url);
+              if (a.parentNode) a.parentNode.removeChild(a);
+            }, 250);
+            showToast(filename + ' berhasil diunduh', 'safe');
+          }, 'image/png');
+        } else {
+          const a = document.createElement('a');
+          a.href = c.toDataURL('image/png');
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          if (a.parentNode) a.parentNode.removeChild(a);
+          showToast(filename + ' berhasil diunduh', 'safe');
+        }
+      }
+
+      function copyTextWithFallback(text, label) {
+        const wrap = $('pwa-copy-fallback-wrap');
+        const lbl = $('pwa-copy-fallback-label');
+        const area = $('pwa-copy-fallback-text');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(label + ' berhasil disalin', 'safe');
+            if (wrap) wrap.classList.add('hidden');
+          }).catch(function () {
+            if (wrap && lbl && area) {
+              lbl.textContent = 'Salin manual teks ' + label + ':';
+              area.value = text;
+              wrap.classList.remove('hidden');
+            }
+            showToast('Salin manual teks di kotak bawah', 'warn');
+          });
+        } else {
+          if (wrap && lbl && area) {
+            lbl.textContent = 'Salin manual teks ' + label + ':';
+            area.value = text;
+            wrap.classList.remove('hidden');
+          }
+          showToast('Salin manual teks di kotak bawah', 'warn');
+        }
+      }
+
+      function isStandaloneMode() {
+        try {
+          return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            window.navigator.standalone === true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function updatePwaStatusBadges() {
+        const displayBadge = $('pwa-display-badge');
+        const installStatus = $('pwa-install-status');
+        const btnHeader = $('btn-header-install');
+        const btnCard = $('btn-card-install');
+        const standalone = isStandaloneMode();
+
+        if (displayBadge) {
+          displayBadge.textContent = standalone ? 'Fullscreen App' : 'Browser Biasa';
+          displayBadge.className = 'badge mono ' + (standalone ? 'badge-safe' : 'badge-accent');
+        }
+        if (standalone) {
+          if (installStatus) {
+            installStatus.textContent = 'Sudah Terinstal';
+            installStatus.className = 'badge badge-safe';
+          }
+          if (btnHeader) btnHeader.classList.add('hidden');
+          if (btnCard) btnCard.classList.add('hidden');
+        } else if (deferredInstallPrompt) {
+          if (installStatus) {
+            installStatus.textContent = 'Siap Diinstal 1-Klik';
+            installStatus.className = 'badge badge-safe';
+          }
+          if (btnHeader) btnHeader.classList.remove('hidden');
+          if (btnCard) btnCard.classList.remove('hidden');
+        } else {
+          if (installStatus) {
+            installStatus.textContent = 'Gunakan Menu Browser';
+            installStatus.className = 'badge badge-muted';
+          }
+          if (btnHeader) btnHeader.classList.add('hidden');
+          if (btnCard) btnCard.classList.add('hidden');
+        }
+      }
+
+      function triggerInstallPrompt() {
+        if (!deferredInstallPrompt) {
+          showToast('Gunakan menu browser: Tambahkan ke layar utama / Instal aplikasi', 'warn');
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            showToast('Aplikasi sedang dipasang ke layar utama!', 'safe');
+          }
+          deferredInstallPrompt = null;
+          updatePwaStatusBadges();
+        }).catch(function () {
+          deferredInstallPrompt = null;
+          updatePwaStatusBadges();
+        });
+      }
+
+      function registerServiceWorker() {
+        const statusEl = $('pwa-sw-status');
+        const canRegister = ('serviceWorker' in navigator) &&
+          (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+        if (!canRegister) {
+          if (statusEl) {
+            statusEl.textContent = 'SW Nonaktif (butuh HTTPS)';
+            statusEl.className = 'badge badge-warn';
+          }
+          return;
+        }
+        try {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .then(function (reg) {
+              if (statusEl) {
+                statusEl.textContent = reg.active ? 'SW Aktif (Offline Siap)' : 'SW Terpasang';
+                statusEl.className = 'badge badge-safe';
+              }
+            })
+            .catch(function () {
+              if (statusEl) {
+                statusEl.textContent = 'SW Belum Ada (upload sw.js)';
+                statusEl.className = 'badge badge-warn';
+              }
+            });
+        } catch (err) {
+          if (statusEl) {
+            statusEl.textContent = 'SW Tidak Didukung';
+            statusEl.className = 'badge badge-warn';
+          }
+        }
+      }
+
+      // =================================================================
+      // 8. RENDER SVG GRAFIK MURNI
       // =================================================================
       function renderSocCurveSVG(res) {
         const box = $('soc-curve-container');
@@ -2362,7 +2782,6 @@
         const box = $('physics-bars-container');
         if (!box) return;
         const f = res.factors;
-        // Bobot ilustrasi energi (sum=100 pada acuan netral, berubah dinamis mengikuti faktor)
         const cRoll = 34 * f.fBerat;
         const cAero = 24 * f.fKecepatan * f.fCuaca;
         const cStop = 32 * f.fMacet * f.fBerat * f.fMode;
@@ -2528,16 +2947,14 @@
       }
 
       // =================================================================
-      // 8. RENDER UTAMA UI (SEMUA TAB)
+      // 9. RENDER UTAMA UI (SEMUA TAB)
       // =================================================================
       function renderAll() {
         const res = calculate(state, logs, specs);
 
-        // Header
-        $('header-subtitle').textContent = 'v3.6 · Acuan ' + fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg';
+        $('header-subtitle').textContent = 'v3.7 PWA · Acuan ' + fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg';
         $('header-baseline-badge').textContent = fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg';
 
-        // Gauge SVG (r=82 => keliling = 515.22)
         const CIRC = 2 * Math.PI * 82;
         const socArc = $('gauge-soc-arc');
         const usedArc = $('gauge-used-arc');
@@ -2566,7 +2983,6 @@
           gSub.textContent = 'Pakai ' + fmt(res.usedPct.est, 1) + '% (' + fmt(res.usedPct.min, 1) + '–' + fmt(res.usedPct.max, 1) + ')';
         }
 
-        // Status pill & headline
         const pill = $('status-pill');
         const pillText = $('status-pill-text');
         const headline = $('hero-headline');
@@ -2588,7 +3004,6 @@
           headline.textContent = 'Kekurangan sekitar ' + fmt(Math.abs(res.sisaSoC.est), 1) + '% baterai (rentang terburuk ' + fmt(res.sisaSoC.min, 1) + '%). Pertimbangkan cas sebelum atau di tengah rute.';
         }
 
-        // Baseline strip
         $('strip-ref-val').textContent = fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg (' + res.baselineLabel + ')';
         const diffPct = (res.multiplier - 1) * 100;
         if (Math.abs(res.multiplier - 1) < 0.0005) {
@@ -2600,7 +3015,6 @@
         }
         $('strip-margin-val').textContent = '±' + fmt(res.margin * 100, 1) + '% (' + res.logStats.validCount + ' log valid)';
 
-        // 4 KPI
         $('kpi-eff').textContent = fmt(res.effKmPerPct.est, 2) + ' km/%';
         $('kpi-eff-range').textContent = fmt(res.effKmPerPct.min, 2) + '–' + fmt(res.effKmPerPct.max, 2) + ' km/%';
         $('kpi-dist').textContent = res.hasDist ? fmt(res.totalDistKm, 1) + ' km' : '— km';
@@ -2634,7 +3048,6 @@
           whRow.classList.add('hidden');
         }
 
-        // Badge & labels form
         $('curve-badge').textContent = fmt(res.effKmPerPct.est, 2) + ' km/%';
         $('lbl-soc').textContent = fmt(res.socNow, 0) + '%';
         $('lbl-reserve').textContent = fmt(res.reservePct, 0) + '%';
@@ -2655,7 +3068,6 @@
           $('dist-source-text').textContent = 'Sumber jarak aktif: ' + state.distSource;
         }
 
-        // Opsi rata-rata log dropdown
         const selBase = $('sel-baseline');
         const optLog = selBase.querySelector('option[value="logs"]');
         if (optLog) {
@@ -2666,13 +3078,11 @@
         }
         $('wrap-custom-eff').classList.toggle('hidden', state.baselineSource !== 'custom');
 
-        // Segmented buttons sync
         syncSegGroup('seg-mode', state.mode);
         syncSegGroup('seg-traffic', state.traffic);
         syncSegGroup('seg-slope', state.slope);
         syncSegGroup('seg-weather', state.weather);
 
-        // Render Charts & Sub-tabs
         renderSocCurveSVG(res);
         renderPhysicsTab(res);
         renderCalibrationTab(res);
@@ -2710,7 +3120,6 @@
         }
         $('phys-factor-tbody').innerHTML = tb;
 
-        // Perbandingan live 3 skenario
         const soloState = Object.assign({}, state, {
           riderKg: state.refRiderKg,
           passengerKg: 0,
@@ -2810,13 +3219,12 @@
       }
 
       // =================================================================
-      // 9. INTEGRASI GOOGLE MAPS (3 MODE DINAMIS & SMART PASTE)
+      // 10. INTEGRASI GOOGLE MAPS (3 MODE DINAMIS & SMART PASTE)
       // =================================================================
       function parseSmartDistance(rawText) {
         const text = String(rawText || '').trim();
         if (!text) return null;
 
-        // Prioritas 1: format kilometer ("14,2 km", "23.5 km", "1.020,5 km")
         const kmMatch = text.match(/(\d+(?:[.,]\d+)*)\s*km\b/i);
         if (kmMatch) {
           let numStr = kmMatch[1];
@@ -2827,7 +3235,6 @@
           if (Number.isFinite(km) && km > 0) return km;
         }
 
-        // Prioritas 2: format meter ("850 m", "1.234 m", "1,234 m")
         const mMatch = text.match(/(\d+(?:[.,]\d+)*)\s*(?:m|meter)\b/i);
         if (mMatch) {
           let numStr = mMatch[1];
@@ -2840,7 +3247,6 @@
           if (Number.isFinite(meters) && meters > 0) return meters / 1000;
         }
 
-        // Fallback: angka tunggal tanpa satuan diasumsikan km
         const plainMatch = text.match(/^(\d+(?:[.,]\d+)?)$/);
         if (plainMatch) {
           const val = parseNumId(plainMatch[1]);
@@ -2940,7 +3346,7 @@
               }
             });
           } catch (err) {
-            // Places opsional; abaikan jika library belum aktif di API Key
+            // Places opsional
           }
         }
 
@@ -2991,7 +3397,7 @@
       }
 
       // =================================================================
-      // 10. PRATINJAU LANGSUNG FORM LOG KALIBRASI
+      // 11. PRATINJAU LANGSUNG FORM LOG KALIBRASI
       // =================================================================
       function updateLogLivePreview() {
         const box = $('log-live-preview');
@@ -3030,7 +3436,7 @@
       }
 
       // =================================================================
-      // 11. SELF-TEST AUDIT RUMUS OTOMATIS (13 UJI UNIT)
+      // 12. SELF-TEST AUDIT RUMUS OTOMATIS (14 UJI UNIT)
       // =================================================================
       function runSelfTests() {
         const baseRef = Object.assign(getDefaultState(), { distKm: '' });
@@ -3040,7 +3446,6 @@
           tests.push({ name: name, ok: Boolean(ok), detail: detail });
         }
 
-        // 1. Acuan default 135 kg -> multiplier === 1.0000
         const r1 = calculate(baseRef, [], {});
         addTest(
           '1. Anti double-count profil acuan (135 kg, 40 km/j)',
@@ -3048,7 +3453,6 @@
           'Hasil: ' + fmt(r1.multiplier, 4) + '×'
         );
 
-        // 2. Acuan 10 km -> 12,50%
         const r2 = calculate(Object.assign({}, baseRef, { distKm: '10' }), [], {});
         addTest(
           '2. Acuan 10 km menghasilkan 12,50% (0,80 km/%)',
@@ -3056,7 +3460,6 @@
           'Hasil: ' + fmt(r2.usedPct.est, 2) + '%'
         );
 
-        // 3. Acuan 80 km -> 100,00%
         const r3 = calculate(Object.assign({}, baseRef, { distKm: '80' }), [], {});
         addTest(
           '3. Acuan 80 km menghasilkan 100,00%',
@@ -3064,7 +3467,6 @@
           'Hasil: ' + fmt(r3.usedPct.est, 2) + '%'
         );
 
-        // 4. Solo + bawaan (90+0+5 = 95 kg) -> fBerat = 0.880×, ~0.909 km/%
         const r4 = calculate(Object.assign({}, baseRef, { passengerKg: 0 }), [], {});
         addTest(
           '4. Solo + bawaan (95 kg) lebih hemat (fBerat 0,880×)',
@@ -3072,7 +3474,6 @@
           'fBerat=' + fmt(r4.factors.fBerat, 3) + '× · ' + fmt(r4.effKmPerPct.est, 3) + ' km/%'
         );
 
-        // 5. PP ×2 tepat 2× jarak & %
         const r5 = calculate(Object.assign({}, baseRef, { distKm: '12', isPP: true }), [], {});
         const r5s = calculate(Object.assign({}, baseRef, { distKm: '12', isPP: false }), [], {});
         addTest(
@@ -3081,7 +3482,6 @@
           fmt(r5s.usedPct.est, 2) + '% → ' + fmt(r5.usedPct.est, 2) + '%'
         );
 
-        // 6. Konsistensi rentang min < est < max
         addTest(
           '6. Konsistensi rentang Min < Est < Maks',
           r2.usedPct.min < r2.usedPct.est && r2.usedPct.est < r2.usedPct.max &&
@@ -3089,7 +3489,6 @@
           'Pakai: ' + fmt(r2.usedPct.min, 2) + ' < ' + fmt(r2.usedPct.est, 2) + ' < ' + fmt(r2.usedPct.max, 2)
         );
 
-        // 7. Sisa jarak pada SoC 80% acuan 135 kg = 64,0 km
         const r7 = calculate(Object.assign({}, baseRef, { socNow: 80 }), [], {});
         addTest(
           '7. Sisa jarak pada SoC 80% acuan = 64,0 km',
@@ -3097,14 +3496,12 @@
           'Hasil: ' + fmt(r7.sisaJarakKm.est, 2) + ' km'
         );
 
-        // 8. Anti preset: jarak default kosong
         addTest(
           '8. Anti preset: jarak awal default kosong ("")',
           getDefaultState().distKm === '',
           'distKm = "' + getDefaultState().distKm + '"'
         );
 
-        // 9. Smart Paste parser multi-format
         const pA = parseSmartDistance('14,2 km (38 mnt)');
         const pB = parseSmartDistance('850 m');
         const pC = parseSmartDistance('1.234 m');
@@ -3114,15 +3511,14 @@
           Math.abs(pA - 14.2) < 0.001 && Math.abs(pB - 0.85) < 0.001 && Math.abs(pC - 1.234) < 0.001 && Math.abs(pD - 23.5) < 0.001,
           '14,2km=' + fmt(pA, 1) + ' · 850m=' + fmt(pB, 2) + ' · 1.234m=' + fmt(pC, 3) + ' · 23.5km=' + fmt(pD, 1)
         );
-        // 10. Verifikasi acuan v3.6 = 0,80 km/% @ 135 kg (bukan 75 lama)
+
         const defSt = getDefaultState();
         addTest(
-          '10. Acuan default v3.6 tepat 0,80 km/% @ 135 kg (90+40+5)',
+          '10. Acuan default v3.7 tepat 0,80 km/% @ 135 kg (90+40+5)',
           getRefTotalKg(defSt) === 135 && Math.abs(defSt.refEffKmPerPct - 0.80) < 0.0001,
           'refEff=' + fmt(defSt.refEffKmPerPct, 2) + ' km/% · refTotalKg=' + getRefTotalKg(defSt) + ' kg'
         );
 
-        // 11. Sinkronisasi kecepatan 10 km / 26 menit ≈ 23,08 km/jam
         const spdTest = 10 / (26 / 60);
         addTest(
           '11. Kalkulator kecepatan log 10 km / 26 mnt ≈ 23,08 km/jam',
@@ -3130,7 +3526,6 @@
           'Hasil: ' + fmt(spdTest, 2) + ' km/jam'
         );
 
-        // 12. Normalisasi log Kurva U 23 km/jam & validitas ΔSoC < 15%
         const logA = analyzeSingleLog({
           distKm: 10, durationMin: 26, speedKmh: 23, weightKg: 135,
           mode: 'normal', traffic: 'normal', socStart: 100, socEnd: 88
@@ -3143,7 +3538,6 @@
           'fSpeed=' + fmt(logA.fSpeed, 3) + '× · norm=' + fmt(logA.normKmPerPct, 3) + ' km/% · valid=' + logA.isValid
         );
 
-        // 13. Sifat Kurva U kecepatan (titik optimal ~32 km/j < 40 km/j < 23 & 60 km/j)
         const f23 = calcSpeedFactor(23, 40);
         const f32 = calcSpeedFactor(32, 40);
         const f40 = calcSpeedFactor(40, 40);
@@ -3152,6 +3546,16 @@
           '13. Sifat Kurva U: 32 km/j < 40 km/j (1,000×) < 23 & 60 km/j',
           f32 < f40 && Math.abs(f40 - 1.0) < 0.0001 && f23 > f40 && f60 > f40,
           'f23=' + fmt(f23, 3) + ' · f32=' + fmt(f32, 3) + ' · f40=' + fmt(f40, 3) + ' · f60=' + fmt(f60, 3)
+        );
+
+        const mf = buildManifestObject('/alva-n3/');
+        const hasAny = Array.isArray(mf.icons) && mf.icons.some(function (ic) { return ic.purpose === 'any' && ic.sizes === '512x512'; });
+        const hasMask = Array.isArray(mf.icons) && mf.icons.some(function (ic) { return ic.purpose === 'maskable' && ic.sizes === '512x512'; });
+        const has192 = Array.isArray(mf.icons) && mf.icons.some(function (ic) { return ic.sizes === '192x192'; });
+        addTest(
+          '14. Generator manifest.json PWA (/alva-n3/) valid (any + maskable)',
+          mf.start_url === '/alva-n3/' && mf.scope === '/alva-n3/' && mf.display === 'standalone' && hasAny && hasMask && has192,
+          'scope=' + mf.scope + ' · display=' + mf.display + ' · icons=' + mf.icons.length
         );
 
         const passCount = tests.filter(function (t) { return t.ok; }).length;
@@ -3189,7 +3593,7 @@
       }
 
       // =================================================================
-      // 12. EKSPOR / IMPOR CSV & JSON
+      // 13. EKSPOR / IMPOR CSV & JSON
       // =================================================================
       function downloadFile(filename, content, mime) {
         const blob = new Blob([content], { type: mime });
@@ -3202,7 +3606,7 @@
         setTimeout(function () {
           URL.revokeObjectURL(url);
           if (a.parentNode) a.parentNode.removeChild(a);
-        }, 200);
+        }, 250);
       }
 
       function csvCell(v) {
@@ -3214,7 +3618,7 @@
       }
 
       // =================================================================
-      // 13. INISIALISASI INPUT DARI STATE & PENGIKATAN EVENT
+      // 14. INISIALISASI INPUT DARI STATE & PENGIKATAN EVENT
       // =================================================================
       function syncInputsFromState() {
         $('inp-dist').value = state.distKm ? state.distKm.replace('.', ',') : '';
@@ -3244,6 +3648,7 @@
         $('gm-origin').value = state.gmOrigin || '';
         $('gm-dest').value = state.gmDest || '';
         $('gm-via').value = state.gmVia || '';
+        $('inp-pwa-path').value = state.pwaBasePath || '/alva-n3/';
 
         $('spec-kwh').value = specs.kwh || '';
         $('spec-volt-ah').value = specs.voltAh || '';
@@ -3286,6 +3691,46 @@
           const btn = e.target.closest('.tab-btn');
           if (!btn) return;
           switchTab(btn.getAttribute('data-tab'));
+        });
+
+        // PWA install prompt & generator events
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          updatePwaStatusBadges();
+        });
+        window.addEventListener('appinstalled', function () {
+          deferredInstallPrompt = null;
+          updatePwaStatusBadges();
+          showToast('ALVA N3 berhasil terinstal di layar utama!', 'safe');
+        });
+        $('btn-header-install').addEventListener('click', triggerInstallPrompt);
+        $('btn-card-install').addEventListener('click', triggerInstallPrompt);
+
+        $('inp-pwa-path').addEventListener('input', function (e) {
+          state.pwaBasePath = e.target.value;
+          saveState();
+        });
+        $('btn-dl-manifest').addEventListener('click', function () {
+          const json = JSON.stringify(buildManifestObject(state.pwaBasePath), null, 2);
+          downloadFile('manifest.json', json, 'application/manifest+json;charset=utf-8');
+          showToast('manifest.json diunduh untuk ' + normalizeBasePath(state.pwaBasePath), 'safe');
+        });
+        $('btn-dl-sw').addEventListener('click', function () {
+          downloadFile('sw.js', buildSwCode(), 'text/javascript;charset=utf-8');
+          showToast('sw.js berhasil diunduh', 'safe');
+        });
+        $('btn-dl-icon192').addEventListener('click', function () {
+          downloadIconPng(192, 'icon-192.png');
+        });
+        $('btn-dl-icon512').addEventListener('click', function () {
+          downloadIconPng(512, 'icon-512.png');
+        });
+        $('btn-copy-manifest').addEventListener('click', function () {
+          copyTextWithFallback(JSON.stringify(buildManifestObject(state.pwaBasePath), null, 2), 'manifest.json');
+        });
+        $('btn-copy-sw').addEventListener('click', function () {
+          copyTextWithFallback(buildSwCode(), 'sw.js');
         });
 
         // Jarak & baterai
@@ -3375,7 +3820,6 @@
           showToast('Parameter gaya berkendara diset netral (1,000×)', 'safe');
         });
 
-        // Segmented controls
         bindSegGroup('seg-mode', 'mode');
         bindSegGroup('seg-traffic', 'traffic');
         bindSegGroup('seg-slope', 'slope');
@@ -3491,7 +3935,6 @@
           }
         });
 
-        // Mode 2: Embed Dinamis
         $('btn-load-embed').addEventListener('click', function () {
           const box = $('embed-container');
           const url = buildGmapsEmbedUrl(state.gmOrigin.trim(), state.gmDest.trim());
@@ -3506,7 +3949,6 @@
           $('btn-close-embed').classList.add('hidden');
         });
 
-        // Mode 3: API Key Pribadi
         $('btn-load-jsapi').addEventListener('click', function () {
           const key = $('gm-api-key').value.trim();
           if (!key) {
@@ -3599,7 +4041,7 @@
           showToast('Acuan dikembalikan ke 0,80 km/% @ 135 kg (90/40/5)', 'safe');
         });
 
-        // Form Log Kalibrasi (sinkronisasi jarak <-> durasi <-> kecepatan)
+        // Form Log Kalibrasi
         $('log-dist').addEventListener('input', function () {
           const d = parseNumId($('log-dist').value);
           const dur = parseNumId($('log-dur').value);
@@ -3630,7 +4072,6 @@
         $('log-soc-start').addEventListener('input', updateLogLivePreview);
         $('log-soc-end').addEventListener('input', updateLogLivePreview);
 
-        // Tombol muat log terakhir user (tanpa auto-seed!)
         $('btn-load-user-sample').addEventListener('click', function () {
           $('log-date').value = todayISO();
           $('log-note').value = 'GPS 10 km · 23 km/jam · 26 mnt (cek beban & SoC awal)';
@@ -3718,7 +4159,7 @@
           showToast('Acuan aktif beralih ke rata-rata log kalibrasi', 'safe');
         });
 
-        // Ekspor / Impor / Hapus Semua (2-klik inline)
+        // Ekspor / Impor / Hapus Semua
         $('btn-export-csv').addEventListener('click', function () {
           if (logs.length === 0) { showToast('Belum ada log untuk diekspor', 'warn'); return; }
           const header = ['tanggal', 'catatan', 'jarak_km', 'durasi_mnt', 'kecepatan_kmj', 'beban_kg', 'mode', 'lalu_lintas', 'soc_awal', 'soc_akhir', 'delta_soc', 'km_per_pct_mentah', 'km_per_pct_norm', 'faktor_norm', 'valid_15pct'];
@@ -3737,11 +4178,11 @@
         });
 
         $('btn-export-json').addEventListener('click', function () {
-          const payload = { version: '3.6', exportedAt: new Date().toISOString(), refState: {
+          const payload = { version: '3.7', exportedAt: new Date().toISOString(), refState: {
             refRiderKg: state.refRiderKg, refPassengerKg: state.refPassengerKg, refCargoKg: state.refCargoKg,
             refEffKmPerPct: state.refEffKmPerPct, refSpeedKmh: state.refSpeedKmh
           }, logs: logs, specs: specs };
-          downloadFile('alva-n3-backup-v36.json', JSON.stringify(payload, null, 2), 'application/json');
+          downloadFile('alva-n3-backup-v37.json', JSON.stringify(payload, null, 2), 'application/json');
           showToast('Backup JSON berhasil diunduh', 'safe');
         });
 
@@ -3825,7 +4266,7 @@
 
         $('btn-run-selftest').addEventListener('click', function () {
           runSelfTests();
-          showToast('Self-test audit rumus selesai dijalankan ulang', 'safe');
+          showToast('Self-test audit rumus & PWA selesai dijalankan ulang', 'safe');
         });
 
         $('manual-checklist-wrap').addEventListener('change', function (e) {
@@ -3837,18 +4278,21 @@
       }
 
       // =================================================================
-      // 14. BOOTSTRAP APLIKASI
+      // 15. BOOTSTRAP APLIKASI
       // =================================================================
       try {
         applyTheme(state.theme);
         syncInputsFromState();
         bindEvents();
+        drawAppIconToCanvas($('pwa-icon-preview'), 192);
         renderManualChecklist();
         renderAll();
         runSelfTests();
         switchTab(state.activeTab || 'kalkulator');
+        updatePwaStatusBadges();
+        registerServiceWorker();
       } catch (err) {
-        console.error('Gagal menginisialisasi ALVA N3 v3.6:', err);
+        console.error('Gagal menginisialisasi ALVA N3 v3.7:', err);
         showToast('Terjadi kendala inisialisasi: ' + (err && err.message ? err.message : 'unknown'), 'danger');
       }
     })();
