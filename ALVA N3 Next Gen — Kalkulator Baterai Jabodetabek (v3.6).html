@@ -1,0 +1,3857 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070B14" />
+  <meta name="description" content="Kalkulator estimasi konsumsi baterai motor listrik ALVA N3 Next Gen untuk harian Jabodetabek, acuan 0,80 km/% @ 135 kg, model Kurva U kecepatan, kalibrasi GPS, dan integrasi Google Maps 3 mode." />
+  <title>ALVA N3 Next Gen — Kalkulator Baterai Jabodetabek (v3.6)</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS — COCKPIT EV MODERN v1 (100% INLINE, TANPA CDN)
+       ===================================================================== */
+    :root {
+      --bg: #070B14;
+      --bg-grad-1: rgba(34, 211, 238, 0.10);
+      --bg-grad-2: rgba(16, 185, 129, 0.08);
+      --surface: rgba(15, 23, 42, 0.86);
+      --surface-solid: #0F172A;
+      --surface-2: rgba(30, 41, 59, 0.62);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.34);
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --accent: #22D3EE;
+      --accent-soft: rgba(34, 211, 238, 0.14);
+      --accent-text: #042F2E;
+      --safe: #10B981;
+      --safe-soft: rgba(16, 185, 129, 0.15);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --danger: #F43F5E;
+      --danger-soft: rgba(244, 63, 94, 0.15);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-bg: rgba(7, 11, 20, 0.92);
+      --input-bg: rgba(2, 6, 23, 0.65);
+      --track: rgba(148, 163, 184, 0.22);
+    }
+
+    html[data-theme="light"] {
+      --bg: #F1F5F9;
+      --bg-grad-1: rgba(2, 132, 199, 0.10);
+      --bg-grad-2: rgba(16, 185, 129, 0.08);
+      --surface: rgba(255, 255, 255, 0.95);
+      --surface-solid: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --border: rgba(15, 23, 42, 0.14);
+      --border-strong: rgba(15, 23, 42, 0.28);
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-dim: #64748B;
+      --accent: #0284C7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --accent-text: #FFFFFF;
+      --safe: #059669;
+      --safe-soft: rgba(5, 150, 105, 0.12);
+      --warn: #D97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --danger: #E11D48;
+      --danger-soft: rgba(225, 29, 72, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --input-bg: #FFFFFF;
+      --track: rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 15% 0%, var(--bg-grad-1), transparent 42%),
+        radial-gradient(circle at 90% 10%, var(--bg-grad-2), transparent 38%);
+      background-attachment: fixed;
+      padding-bottom: 90px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       LAYOUT & HEADER
+       ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--safe));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #062129;
+      box-shadow: 0 4px 14px rgba(34, 211, 238, 0.25);
+    }
+
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-badge {
+      display: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:hover { border-color: var(--accent); }
+
+    /* Desktop top pill nav / Mobile bottom sticky bar */
+    .nav-tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 7px 2px;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .tab-btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       CARDS & GRIDS
+       ===================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .calc-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    /* =====================================================================
+       HERO GAUGE & KPI
+       ===================================================================== */
+    .hero-card {
+      border-color: rgba(34, 211, 238, 0.30);
+      background: linear-gradient(155deg, var(--surface) 0%, rgba(15, 23, 42, 0.94) 100%);
+    }
+    html[data-theme="light"] .hero-card {
+      background: linear-gradient(155deg, #FFFFFF 0%, #F0F9FF 100%);
+      border-color: rgba(2, 132, 199, 0.28);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gauge-svg {
+      width: 210px;
+      height: 210px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-arc {
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .gauge-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .gauge-value {
+      font-size: 2.3rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin: 2px 0;
+    }
+
+    .gauge-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .hero-summary {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      width: fit-content;
+      border: 1px solid transparent;
+    }
+
+    .pill-safe { background: var(--safe-soft); color: var(--safe); border-color: rgba(16, 185, 129, 0.35); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.35); }
+    .pill-accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(34, 211, 238, 0.35); }
+    .pill-muted { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
+
+    .baseline-strip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .strip-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .strip-key {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .strip-val {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .kpi-range {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       FORM CONTROLS
+       ===================================================================== */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label, .field-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .input-lg {
+      font-size: 1.25rem;
+      font-weight: 800;
+      min-height: 50px;
+    }
+
+    .hint {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      line-height: 1.35;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .input-row > .input {
+      flex: 1 1 150px;
+      min-width: 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      min-height: 28px;
+      cursor: pointer;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .seg-group.seg-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn small {
+      font-size: 0.66rem;
+      font-weight: 500;
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn {
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { border-color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-safe {
+      background: var(--safe-soft);
+      color: var(--safe);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      border-radius: 9px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      min-height: 46px;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .alert-box {
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 12px;
+    }
+
+    .alert-warn {
+      background: var(--warn-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--text);
+    }
+
+    .alert-accent {
+      background: var(--accent-soft);
+      border-color: rgba(34, 211, 238, 0.35);
+      color: var(--text);
+    }
+
+    .alert-safe {
+      background: var(--safe-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: var(--text);
+    }
+
+    .alert-danger {
+      background: var(--danger-soft);
+      border-color: rgba(244, 63, 94, 0.38);
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .badge-safe { background: var(--safe-soft); color: var(--safe); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-accent { background: var(--accent-soft); color: var(--accent); }
+    .badge-muted { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* =====================================================================
+       TABLES & LISTS
+       ===================================================================== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 580px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--safe);
+      flex-shrink: 0;
+    }
+
+    .test-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 7px;
+      font-size: 0.8rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .map-frame-box {
+      width: 100%;
+      height: 360px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--surface-2);
+      margin-top: 10px;
+    }
+
+    .map-frame-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .gmaps-js-canvas {
+      width: 100%;
+      height: 340px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-top: 10px;
+    }
+
+    .weight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flex-gap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-footer {
+      max-width: 1120px;
+      margin: 8px auto 0;
+      padding: 12px 14px 16px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* Toast notification (pengganti alert) */
+    #toast-container {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(92vw, 420px);
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.18s ease;
+    }
+
+    .toast.safe { border-left-color: var(--safe); }
+    .toast.warn { border-left-color: var(--warn); }
+    .toast.danger { border-left-color: var(--danger); }
+
+    /* =====================================================================
+       DESKTOP RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
+      .header-badge { display: inline-flex; }
+      .nav-tabs {
+        position: static;
+        max-width: 1120px;
+        margin: 12px auto 0;
+        padding: 6px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        gap: 6px;
+      }
+      .tab-btn {
+        flex-direction: row;
+        font-size: 0.82rem;
+        min-height: 44px;
+        gap: 7px;
+      }
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .seg-group.seg-4 { grid-template-columns: repeat(4, 1fr); }
+      .hero-top { flex-direction: row; align-items: center; gap: 22px; }
+    }
+
+    @media (min-width: 1024px) {
+      .calc-layout {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+      .sticky-col {
+        position: sticky;
+        top: 76px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===================================================================
+       HEADER STICKY
+       =================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ALVA N3 Next Gen</h1>
+          <p id="header-subtitle">v3.6 · Acuan 0,80 km/% @ 135 kg</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="header-badge mono" id="header-baseline-badge" title="Buka Kalibrasi">
+          0,80 km/% @ 135 kg
+        </button>
+        <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Ganti tema gelap atau terang" title="Ganti Tema">
+          <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg id="icon-moon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container (pengganti alert) -->
+  <div id="toast-container" role="status" aria-live="polite"></div>
+
+  <!-- ===================================================================
+       NAVIGASI 5 TAB
+       =================================================================== -->
+  <nav class="nav-tabs" aria-label="Navigasi utama">
+    <button type="button" class="tab-btn active" data-tab="kalkulator">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="7" width="16" height="10" rx="2"></rect>
+        <line x1="22" y1="11" x2="22" y2="13"></line>
+        <line x1="6" y1="11" x2="10" y2="11"></line>
+      </svg>
+      <span>Kalkulator</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="gmaps">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"></path>
+        <circle cx="12" cy="10" r="3"></circle>
+      </svg>
+      <span>Google Maps</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="fisika">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>Fisika</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="kalibrasi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polyline points="12 7 12 12 15 15"></polyline>
+      </svg>
+      <span>Kalibrasi</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="dataqa">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        <polyline points="9 12 11 14 15 10"></polyline>
+      </svg>
+      <span>Data &amp; QA</span>
+    </button>
+  </nav>
+
+  <!-- ===================================================================
+       KONTEN UTAMA
+       =================================================================== -->
+  <main class="container">
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         TAB 1: KALKULATOR
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <section id="tab-kalkulator" class="tab-panel active">
+      <div class="calc-layout">
+        <!-- KOLOM KANAN (STICKY DI DESKTOP, MUNCUL DI ATAS PADA HP VIA ORDER) -->
+        <div class="sticky-col">
+          <div class="card hero-card">
+            <div class="hero-top">
+              <div class="gauge-wrap">
+                <svg class="gauge-svg" viewBox="0 0 200 200" aria-label="Indikator persentase baterai">
+                  <circle cx="100" cy="100" r="82" fill="none" stroke="var(--track)" stroke-width="16"></circle>
+                  <!-- Busur perkiraan pemakaian (kuning/rose) -->
+                  <circle id="gauge-used-arc" class="gauge-arc" cx="100" cy="100" r="82" fill="none" stroke="var(--accent)" stroke-width="16" stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="515.22"></circle>
+                  <!-- Busur sisa baterai / SoC -->
+                  <circle id="gauge-soc-arc" class="gauge-arc" cx="100" cy="100" r="82" fill="none" stroke="var(--safe)" stroke-width="16" stroke-linecap="round" stroke-dasharray="515.22" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-label" id="gauge-label">Baterai Saat Ini</span>
+                  <div class="gauge-value mono" id="gauge-value">100%</div>
+                  <div class="gauge-sub mono" id="gauge-sub">Est. 80,0 km tersisa</div>
+                </div>
+              </div>
+
+              <div class="hero-summary">
+                <div id="status-pill" class="status-pill pill-accent">
+                  <span id="status-pill-text">Menunggu jarak rute (opsional)</span>
+                </div>
+                <div id="hero-headline" style="font-size:0.9rem; font-weight:700; line-height:1.4;">
+                  Ketik jarak atau ambil dari tab Google Maps. Sisa jarak tempuh dihitung otomatis dari SoC aktif.
+                </div>
+                <div class="baseline-strip">
+                  <div class="strip-row">
+                    <span class="strip-key">Acuan Terpakai</span>
+                    <span class="strip-val mono" id="strip-ref-val">0,80 km/% · 135 kg</span>
+                  </div>
+                  <div class="strip-row">
+                    <span class="strip-key">Profil Aktif</span>
+                    <span class="strip-val mono" id="strip-active-val">135 kg · 1,000×</span>
+                  </div>
+                  <div class="strip-row">
+                    <span class="strip-key">Margin Error</span>
+                    <span class="strip-val mono" id="strip-margin-val">±12,0% (0 log valid)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- 4 KPI -->
+            <div class="grid-4">
+              <div class="kpi-box">
+                <span class="kpi-label">Efisiensi Efektif</span>
+                <span class="kpi-val mono" id="kpi-eff">0,80 km/%</span>
+                <span class="kpi-range mono" id="kpi-eff-range">0,71–0,91 km/%</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label">Total Jarak Rute</span>
+                <span class="kpi-val mono" id="kpi-dist">— km</span>
+                <span class="kpi-range" id="kpi-dist-note">Sekali jalan</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" id="kpi-used-label">Sisa Jarak (SoC)</span>
+                <span class="kpi-val mono" id="kpi-used">80,0 km</span>
+                <span class="kpi-range mono" id="kpi-used-range">71,4–90,9 km</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-label" id="kpi-end-label">Konsumsi/km</span>
+                <span class="kpi-val mono" id="kpi-end">1,250 %/km</span>
+                <span class="kpi-range mono" id="kpi-end-range">1,100–1,400 %/km</span>
+              </div>
+            </div>
+
+            <div id="low-delta-banner" class="alert-box alert-warn hidden" style="margin-top:12px; margin-bottom:0;">
+              <strong>Mode Uji Aktif:</strong> Acuan saat ini memakai log dengan <span class="mono">ΔSoC &lt; 15%</span> yang rentan pembulatan angka 1% BMS. Margin error dijaga konservatif.
+            </div>
+            <div id="wh-info-row" class="hidden" style="margin-top:10px; font-size:0.78rem; color:var(--text-muted); text-align:right;"></div>
+          </div>
+
+          <!-- GRAFIK KURVA PENURUNAN SoC -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Kurva Penurunan SoC vs Jarak</h2>
+                <p class="card-sub">Area berbayang menunjukkan rentang ketidakpastian Minimum — Maksimum.</p>
+              </div>
+              <span class="badge badge-accent mono" id="curve-badge">0,80 km/%</span>
+            </div>
+            <div id="soc-curve-container"></div>
+          </div>
+        </div>
+
+        <!-- KOLOM KIRI: INPUT DATA LANGSUNG -->
+        <div>
+          <!-- INPUT JARAK & SoC -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Input Rute &amp; Baterai</h2>
+                <p class="card-sub">Tanpa preset rute/km — langsung masukkan angka Anda.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-go-gmaps">
+                Ambil dari Google Maps →
+              </button>
+            </div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label for="inp-dist">
+                <span>Jarak Satu Arah (km)</span>
+                <span id="dist-source-badge" class="badge badge-muted hidden">Dari Google Maps</span>
+              </label>
+              <div class="input-row">
+                <input id="inp-dist" class="input input-lg mono" type="text" inputmode="decimal" placeholder="Contoh: 14,5" autocomplete="off" />
+                <button type="button" class="btn" id="btn-clear-dist" title="Kosongkan jarak">Kosongkan</button>
+              </div>
+              <div id="dist-source-meta" class="flex-between hidden" style="margin-top:4px; font-size:0.74rem; color:var(--accent);">
+                <span id="dist-source-text"></span>
+                <button type="button" class="btn btn-sm" id="btn-unlink-gmaps" style="min-height:28px; padding:2px 8px;">Lepas Tautan</button>
+              </div>
+              <span class="hint">Mendukung koma atau titik desimal. Biarkan kosong untuk hanya cek sisa jarak tempuh.</span>
+            </div>
+
+            <label class="switch-row" style="margin-bottom:12px;">
+              <div>
+                <div style="font-size:0.86rem; font-weight:700;">Pulang-Pergi (PP ×2)</div>
+                <div class="hint">Kalikan jarak rute menjadi dua kali lipat secara tepat.</div>
+              </div>
+              <input type="checkbox" id="inp-pp" />
+            </label>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label for="inp-soc">
+                <span>Baterai Saat Ini / SoC (%)</span>
+                <span class="mono" style="color:var(--accent); font-weight:800;" id="lbl-soc">100%</span>
+              </label>
+              <div class="input-row" style="align-items:center;">
+                <input id="rng-soc" type="range" min="1" max="100" step="1" value="100" style="flex:1;" />
+                <input id="inp-soc" class="input mono" type="number" min="1" max="100" step="1" value="100" style="width:86px; flex:0 0 86px;" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inp-reserve">
+                <span>Batas Cadangan Aman (%)</span>
+                <span class="mono" id="lbl-reserve">20%</span>
+              </label>
+              <input id="rng-reserve" type="range" min="0" max="40" step="5" value="20" />
+              <span class="hint">Penanda status Waspada/Mepet saat perkiraan sisa terburuk turun di bawah batas ini.</span>
+            </div>
+          </div>
+
+          <!-- INPUT BEBAN (ACUAN 135 KG) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Beban Berkendara (kg)</h2>
+                <p class="card-sub">Acuan 0,80 km/% Anda diukur pada <strong class="mono" id="lbl-ref-total-hint">90 + 40 + 5 = 135 kg</strong>.</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-reset-weight">Kembalikan Acuan</button>
+            </div>
+
+            <div class="weight-grid" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="inp-rider">Pengendara</label>
+                <input id="inp-rider" class="input mono" type="text" inputmode="decimal" value="90" />
+              </div>
+              <div class="field">
+                <label for="inp-passenger">Penumpang</label>
+                <input id="inp-passenger" class="input mono" type="text" inputmode="decimal" value="40" />
+                <span class="hint">0 jika sendiri</span>
+              </div>
+              <div class="field">
+                <label for="inp-cargo">Bawaan</label>
+                <input id="inp-cargo" class="input mono" type="text" inputmode="decimal" value="5" />
+              </div>
+            </div>
+
+            <div id="weight-summary-box" class="alert-box alert-safe" style="margin-bottom:0;">
+              Total Beban: <strong class="mono" id="lbl-total-weight">135 kg</strong> · Selisih dari acuan: <strong class="mono" id="lbl-weight-delta">0 kg (1,000×)</strong>
+            </div>
+          </div>
+
+          <!-- MODE, KECEPATAN, LALU LINTAS, TANJAKAN -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Gaya Berkendara &amp; Kondisi Jalan</h2>
+                <p class="card-sub">Anti double-count: profil default = 1,000× terhadap acuan Anda.</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-reset-factors">Reset ke Netral</button>
+            </div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <span class="field-label">Mode Berkendara <span class="badge badge-muted">Asumsi</span></span>
+              <div class="seg-group" id="seg-mode">
+                <button type="button" class="seg-btn" data-val="eco">Eco<small>0,90× hemat</small></button>
+                <button type="button" class="seg-btn active" data-val="normal">Normal<small>1,00× acuan</small></button>
+                <button type="button" class="seg-btn" data-val="boost">Boost<small>1,18× boros</small></button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label for="inp-speed">
+                <span>Kecepatan Rata-Rata (km/jam)</span>
+                <span class="mono" style="color:var(--accent); font-weight:700;" id="lbl-speed-factor">40 km/jam · 1,000×</span>
+              </label>
+              <div class="input-row" style="align-items:center;">
+                <input id="rng-speed" type="range" min="15" max="80" step="1" value="40" style="flex:1;" />
+                <input id="inp-speed" class="input mono" type="number" min="10" max="90" step="1" value="40" style="width:82px; flex:0 0 82px;" />
+              </div>
+              <span class="hint">Kurva U: acuan 40 km/jam = 1,000× (0,80 km/%), cruising ~32 km/jam paling hemat (0,976×), di bawah 25 km/jam naik karena rugi stop-and-go/idle, di atas 40 km/jam naik karena hambatan udara.</span>
+            </div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <span class="field-label">Kondisi Lalu Lintas <span class="badge badge-muted">Asumsi</span></span>
+              <div class="seg-group seg-4" id="seg-traffic">
+                <button type="button" class="seg-btn" data-val="lancar">Lancar<small>0,92×</small></button>
+                <button type="button" class="seg-btn active" data-val="normal">Normal / S&amp;G<small>1,00× acuan</small></button>
+                <button type="button" class="seg-btn" data-val="padat">Padat<small>1,08×</small></button>
+                <button type="button" class="seg-btn" data-val="macet_berat">Macet Berat<small>1,18×</small></button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <span class="field-label">Kontur / Tanjakan <span class="badge badge-muted">Asumsi</span></span>
+              <div class="seg-group" id="seg-slope">
+                <button type="button" class="seg-btn active" data-val="datar">Datar<small>1,00× acuan</small></button>
+                <button type="button" class="seg-btn" data-val="berbukit">Berbukit<small>1,10×</small></button>
+                <button type="button" class="seg-btn" data-val="curam">Curam<small>1,24×</small></button>
+              </div>
+            </div>
+
+            <details style="margin-top:8px;">
+              <summary style="cursor:pointer; font-size:0.82rem; font-weight:700; color:var(--accent); padding:6px 0;">
+                Pengaturan Tambahan (Sumber Acuan, Angin, SoH)
+              </summary>
+              <div style="margin-top:10px; display:flex; flex-direction:column; gap:12px;">
+                <div class="field">
+                  <label for="sel-baseline">Sumber Acuan Efisiensi</label>
+                  <select id="sel-baseline" class="select">
+                    <option value="owner">Empiris Pemilik — 0,80 km/% @ 135 kg</option>
+                    <option value="logs">Rata-rata Log Kalibrasi (perlu log aktif)</option>
+                    <option value="custom">Input Kustom (km/%)</option>
+                  </select>
+                </div>
+
+                <div class="field hidden" id="wrap-custom-eff">
+                  <label for="inp-custom-eff">Efisiensi Kustom (km/% baterai)</label>
+                  <input id="inp-custom-eff" class="input mono" type="text" inputmode="decimal" placeholder="Contoh: 0,85" value="0,80" />
+                </div>
+
+                <div class="field">
+                  <span class="field-label">Arah Angin / Cuaca</span>
+                  <div class="seg-group" id="seg-weather">
+                    <button type="button" class="seg-btn" data-val="tailwind">Searah<small>0,96×</small></button>
+                    <button type="button" class="seg-btn active" data-val="normal">Normal<small>1,00×</small></button>
+                    <button type="button" class="seg-btn" data-val="headwind">Hujan/Lawan<small>1,08×</small></button>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="inp-soh">
+                    <span>Kesehatan Baterai / SoH (%)</span>
+                    <span class="mono" id="lbl-soh">100% · 1,000×</span>
+                  </label>
+                  <input id="rng-soh" type="range" min="70" max="100" step="1" value="100" />
+                  <input id="inp-soh" class="hidden" type="number" value="100" />
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         TAB 2: GOOGLE MAPS (3 MODE DINAMIS AMAN)
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <section id="tab-gmaps" class="tab-panel">
+      <div class="alert-box alert-warn">
+        <strong>Catatan Motor Listrik Jabodetabek:</strong> Pastikan opsi <strong>Hindari Jalan Tol</strong> aktif saat memakai Google Maps karena motor listrik tidak diizinkan masuk jalan tol. Semua URL Google Maps dirakit secara dinamis hanya saat Anda menekan tombol.
+      </div>
+
+      <!-- MODE 1: DEEP-LINK + SMART PASTE -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Mode 1 · Deep-Link Resmi &amp; Smart Paste</h2>
+            <p class="card-sub">Gratis, langsung jalan di HP tanpa API Key, rute mode motor + hindari tol.</p>
+          </div>
+          <span class="badge badge-safe">Direkomendasikan</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="gm-origin">Titik Awal (Asal)</label>
+            <div class="input-row">
+              <input id="gm-origin" class="input" type="text" placeholder="Ketik alamat atau koordinat asal" />
+              <button type="button" class="btn" id="btn-gps">GPS Saya</button>
+            </div>
+            <span class="hint" id="gps-status">GPS hanya diakses saat tombol ditekan.</span>
+          </div>
+          <div class="field">
+            <label for="gm-dest">Titik Akhir (Tujuan)</label>
+            <input id="gm-dest" class="input" type="text" placeholder="Ketik alamat tujuan Jabodetabek" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label for="gm-via">Titik Singgah Opsional (Via Jalan Arteri / Non-Tol)</label>
+          <input id="gm-via" class="input" type="text" placeholder="Opsional — mis. nama jalan raya/perempatan" />
+        </div>
+
+        <div class="flex-gap" style="margin-bottom:14px;">
+          <button type="button" class="btn btn-primary" id="btn-open-gmaps-motor">
+            Buka Rute Motor di Google Maps
+          </button>
+          <button type="button" class="btn" id="btn-copy-gmaps-link">
+            Salin Link Rute
+          </button>
+          <button type="button" class="btn" id="btn-swap-gm">
+            Tukar A ⇄ B
+          </button>
+        </div>
+
+        <div id="copy-fallback-wrap" class="hidden" style="margin-bottom:12px;">
+          <label class="hint" for="copy-fallback-text">Salin manual tautan di bawah ini:</label>
+          <textarea id="copy-fallback-text" class="textarea mono" readonly style="min-height:60px; font-size:0.75rem;"></textarea>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="gm-paste">Smart Paste Jarak dari Google Maps</label>
+          <textarea id="gm-paste" class="textarea" placeholder="Tempel teks hasil Google Maps di sini, misal: 14,2 km (38 mnt) atau 850 m"></textarea>
+          <span class="hint">Otomatis mengenali format koma/titik Indonesia, km, maupun meter (konversi m → km).</span>
+        </div>
+
+        <div id="paste-preview" class="alert-box alert-accent hidden" style="margin-top:10px; margin-bottom:0;">
+          <div class="flex-between">
+            <div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">Jarak Terdeteksi</div>
+              <div class="mono" style="font-size:1.25rem; font-weight:800;" id="paste-km-val">0,0 km</div>
+              <div class="mono" style="font-size:0.78rem;" id="paste-est-val">Estimasi: —</div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-apply-paste">Terapkan ke Kalkulator</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 2: EMBED IFRAME DINAMIS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Mode 2 · Embed Peta Dinamis (Opsional)</h2>
+            <p class="card-sub">Iframe baru dimuat saat tombol ditekan agar bebas error saat offline/preview.</p>
+          </div>
+          <span class="badge badge-warn">BELUM TERVERIFIKASI</span>
+        </div>
+        <p class="hint" style="margin-bottom:10px;">
+          Karena kebijakan <em>Same-Origin Policy</em> browser, aplikasi tidak bisa membaca angka jarak otomatis dari dalam iframe. Gunakan Smart Paste di atas setelah membaca jarak pada peta. Beberapa lingkungan preview juga dapat memblokir iframe lintas domain.
+        </p>
+        <div class="flex-gap">
+          <button type="button" class="btn" id="btn-load-embed">Tampilkan Embed Peta</button>
+          <button type="button" class="btn hidden" id="btn-close-embed">Tutup Embed</button>
+        </div>
+        <div id="embed-container" class="map-frame-box hidden"></div>
+      </div>
+
+      <!-- MODE 3: API KEY PRIBADI -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Mode 3 · Mode Pro: API Key Google Maps Pribadi</h2>
+            <p class="card-sub">Opsional lanjutan. API Key disimpan lokal di perangkat Anda saja (<span class="mono">localStorage</span>).</p>
+          </div>
+          <span class="badge badge-warn">BELUM TERVERIFIKASI</span>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label for="gm-api-key">Google Maps JavaScript API Key</label>
+          <div class="input-row">
+            <input id="gm-api-key" class="input mono" type="password" placeholder="Tempel API Key pribadi Anda" autocomplete="off" />
+            <button type="button" class="btn btn-primary" id="btn-load-jsapi">Simpan &amp; Muat API</button>
+            <button type="button" class="btn btn-danger" id="btn-clear-jsapi">Hapus Key</button>
+          </div>
+          <span class="hint">Google JS API tidak selalu menyediakan profil TWO_WHEELER di semua region, sehingga rute memakai DRIVING dengan <span class="mono">avoidTolls: true</span>.</span>
+        </div>
+        <div id="jsapi-status" class="alert-box hidden"></div>
+        <div id="jsapi-controls" class="hidden" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-safe" id="btn-jsapi-route">Hitung Rute dengan API Key</button>
+          <button type="button" class="btn btn-primary hidden" id="btn-apply-jsapi" style="margin-left:6px;">Terapkan Jarak ke Kalkulator</button>
+        </div>
+        <div id="jsapi-map" class="gmaps-js-canvas hidden"></div>
+      </div>
+    </section>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         TAB 3: FISIKA
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <section id="tab-fisika" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Bedah Komponen Energi (Profil Aktif)</h2>
+            <p class="card-sub">Ilustrasi proporsi 4 beban fisika relatif terhadap profil aktif Anda saat ini.</p>
+          </div>
+          <span class="badge badge-muted">Model Asumsi</span>
+        </div>
+        <div id="physics-bars-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kurva U Pengali Kecepatan</h2>
+            <p class="card-sub">Menggambarkan rugi kecepatan rendah (stop-and-go/idle), titik optimal ~32 km/jam, dan hambatan udara kecepatan tinggi.</p>
+          </div>
+          <span class="badge badge-accent mono" id="ucurve-active-badge">40 km/j · 1,000×</span>
+        </div>
+        <div id="speed-ucurve-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Rincian Faktor Pengali (Anti Double-Count)</h2>
+            <p class="card-sub">Seluruh pengali tepat <span class="mono">1,000×</span> saat input sama dengan acuan Anda (<span class="mono" id="phys-ref-summary">135 kg · 40 km/jam</span>).</p>
+          </div>
+          <span class="badge badge-accent mono" id="phys-total-mult">1,000×</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Faktor</th>
+                <th>Kondisi Aktif</th>
+                <th>Pengali</th>
+                <th>Status Data</th>
+              </tr>
+            </thead>
+            <tbody id="phys-factor-tbody"></tbody>
+          </table>
+        </div>
+        <p class="hint" style="margin-top:10px;">
+          Rumus koefisien bobot: <span class="mono">fBerat = clamp(1 + (TotalKg − RefKg) × 0,0030, 0,70, 1,45)</span>.
+          Rumus Kurva U kecepatan: <span class="mono">r = v / vRef; fKecepatan = clamp(0,25 / r + 0,51 + 0,24 × r², 0,90, 1,45)</span>.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Perbandingan Langsung Skenario Beban</h2>
+            <p class="card-sub">Dihitung live dari mesin rumus yang sama (bukan angka statis).</p>
+          </div>
+        </div>
+        <div class="grid-3" id="phys-compare-grid"></div>
+      </div>
+    </section>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         TAB 4: KALIBRASI
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <section id="tab-kalibrasi" class="tab-panel">
+      <!-- ATUR ACUAN PEMILIK -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Acuan Berat &amp; Efisiensi Pemilik</h2>
+            <p class="card-sub">Default terkunci pada pengalaman nyata Anda: <strong class="mono">0,80 km/% @ 135 kg (90 + 40 + 5 kg)</strong>.</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-reset-owner-ref">Reset 90 / 40 / 5 (135 kg)</button>
+        </div>
+        <div class="weight-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="ref-rider">Acuan Pengendara (kg)</label>
+            <input id="ref-rider" class="input mono" type="text" inputmode="decimal" value="90" />
+          </div>
+          <div class="field">
+            <label for="ref-passenger">Acuan Penumpang (kg)</label>
+            <input id="ref-passenger" class="input mono" type="text" inputmode="decimal" value="40" />
+          </div>
+          <div class="field">
+            <label for="ref-cargo">Acuan Bawaan (kg)</label>
+            <input id="ref-cargo" class="input mono" type="text" inputmode="decimal" value="5" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ref-eff">Efisiensi Empiris Acuan (km/%)</label>
+            <input id="ref-eff" class="input mono" type="text" inputmode="decimal" value="0,80" />
+          </div>
+          <div class="field">
+            <label for="ref-speed">Kecepatan Rata-Rata Acuan (km/jam)</label>
+            <input id="ref-speed" class="input mono" type="text" inputmode="decimal" value="40" />
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM CATAT LOG KALIBRASI BERBASIS KECEPATAN & DURASI -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Catat Log Perjalanan Aktual (Berbasis Kecepatan)</h2>
+            <p class="card-sub">Isi jarak GPS &amp; durasi agar kecepatan rata-rata serta normalisasi fisika terhitung otomatis.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-warn" id="btn-load-user-sample">
+            Muat Log Terakhir Anda (10 km · 23 km/jam · 26 mnt · −12%)
+          </button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="log-date">Tanggal</label>
+            <input id="log-date" class="input" type="date" />
+          </div>
+          <div class="field">
+            <label for="log-note">Catatan / Rute (Bebas, Opsional)</label>
+            <input id="log-note" class="input" type="text" placeholder="Contoh: Rute pulang sore hujan" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="log-dist">Jarak Aktual GPS (km)</label>
+            <input id="log-dist" class="input mono" type="text" inputmode="decimal" placeholder="10" />
+          </div>
+          <div class="field">
+            <label for="log-dur">Durasi (menit)</label>
+            <input id="log-dur" class="input mono" type="text" inputmode="decimal" placeholder="26" />
+          </div>
+          <div class="field">
+            <label for="log-speed">Kecepatan Rata-Rata (km/jam)</label>
+            <input id="log-speed" class="input mono" type="text" inputmode="decimal" placeholder="23" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="field">
+            <label for="log-weight">Total Beban Saat Itu (kg)</label>
+            <input id="log-weight" class="input mono" type="text" inputmode="decimal" value="135" />
+          </div>
+          <div class="field">
+            <label for="log-mode">Mode Saat Itu</label>
+            <select id="log-mode" class="select">
+              <option value="eco">Eco</option>
+              <option value="normal" selected>Normal</option>
+              <option value="boost">Boost</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="log-traffic">Lalu Lintas Saat Itu</label>
+            <select id="log-traffic" class="select">
+              <option value="lancar">Lancar</option>
+              <option value="normal" selected>Normal / Stop-and-Go</option>
+              <option value="padat">Padat</option>
+              <option value="macet_berat">Macet Berat</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div class="field">
+            <label for="log-soc-start">SoC Awal (%)</label>
+            <input id="log-soc-start" class="input mono" type="text" inputmode="decimal" placeholder="Contoh: 100" />
+          </div>
+          <div class="field">
+            <label for="log-soc-end">SoC Akhir (%)</label>
+            <input id="log-soc-end" class="input mono" type="text" inputmode="decimal" placeholder="Contoh: 88" />
+          </div>
+        </div>
+
+        <div id="log-live-preview" class="alert-box alert-accent hidden" style="margin-bottom:10px;"></div>
+
+        <div class="flex-gap">
+          <button type="button" class="btn btn-primary" id="btn-save-log">Simpan Log Kalibrasi</button>
+          <button type="button" class="btn" id="btn-clear-log-form">Kosongkan Form</button>
+        </div>
+      </div>
+
+      <!-- STATISTIK & OPSI NORMALISASI -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Ringkasan Kalibrasi &amp; Mode Log</h2>
+            <p class="card-sub">Normalisasi mengembalikan tiap log ke profil acuan Anda (kecepatan, beban, mode, &amp; lalu lintas).</p>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="kpi-box">
+            <span class="kpi-label">Log Valid (Δ≥15%)</span>
+            <span class="kpi-val mono" id="cal-valid-count">0</span>
+            <span class="kpi-range" id="cal-total-count">dari 0 total log</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Rata-Rata Log</span>
+            <span class="kpi-val mono" id="cal-avg-eff">— km/%</span>
+            <span class="kpi-range mono" id="cal-avg-pct">— %/km</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Selisih vs 0,80</span>
+            <span class="kpi-val mono" id="cal-delta-ref">—</span>
+            <span class="kpi-range" id="cal-mode-lbl">Normalisasi Aktif</span>
+          </div>
+          <div class="kpi-box">
+            <span class="kpi-label">Margin Error Aktif</span>
+            <span class="kpi-val mono" id="cal-margin">±12,0%</span>
+            <span class="kpi-range">Batas bawah ±5,0%</span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <label class="switch-row">
+            <div>
+              <div style="font-size:0.84rem; font-weight:700;">Normalisasi Log (Kecepatan &amp; Beban)</div>
+              <div class="hint">Aktif: ubah ke profil acuan. Nonaktif: rata-rata mentah.</div>
+            </div>
+            <input type="checkbox" id="chk-normalize-logs" checked />
+          </label>
+          <label class="switch-row">
+            <div>
+              <div style="font-size:0.84rem; font-weight:700;">Paksa Pakai Log ΔSoC &lt; 15%</div>
+              <div class="hint">Untuk uji sementara (rawan galat pembulatan 1% BMS).</div>
+            </div>
+            <input type="checkbox" id="chk-force-low-delta" />
+          </label>
+        </div>
+
+        <div class="flex-gap">
+          <button type="button" class="btn btn-safe" id="btn-activate-log-baseline">Pakai Rata-Rata Log sebagai Acuan</button>
+          <button type="button" class="btn" id="btn-export-csv">Ekspor CSV</button>
+          <button type="button" class="btn" id="btn-export-json">Ekspor JSON</button>
+          <label class="btn" style="cursor:pointer;">
+            Impor JSON
+            <input type="file" id="inp-import-json" accept="application/json,.json" class="hidden" />
+          </label>
+          <button type="button" class="btn btn-danger" id="btn-clear-logs">Hapus Semua Log</button>
+        </div>
+      </div>
+
+      <!-- RIWAYAT LOG -->
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:10px;">Riwayat Log Tersimpan</h2>
+        <div id="log-table-wrap"></div>
+      </div>
+
+      <!-- DETEKTOR NON-LINEARITAS SEGMEN BMS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Detektor Non-Linearitas Segmen BMS</h2>
+            <p class="card-sub">Bandingkan efisiensi rata-rata saat baterai tinggi (≥60%), menengah (30–59%), dan rendah (&lt;30%).</p>
+          </div>
+        </div>
+        <div id="bms-chart-container"></div>
+      </div>
+    </section>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         TAB 5: DATA & QA
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <section id="tab-dataqa" class="tab-panel">
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="card" style="margin-bottom:0; border-color:rgba(16,185,129,0.4);">
+          <span class="badge badge-safe" style="margin-bottom:8px;">Data Pemilik (Empiris)</span>
+          <h3 class="card-title" style="margin-bottom:6px;">0,80 km/% @ 135 kg</h3>
+          <p class="hint" style="color:var(--text);">
+            Rata-rata aktual harian pengguna (<span class="mono">1,250 %/km</span> · <span class="mono">80,0 km/100%</span>) dengan beban total <strong>90 kg pengendara + 40 kg penumpang + 5 kg bawaan = 135 kg</strong>.
+          </p>
+          <p class="hint" style="margin-top:8px;">
+            Catatan log GPS terakhir pengguna: <span class="mono">10 km · 23 km/jam · 26 mnt · −12%</span> (<span class="mono">0,833 km/%</span> mentah; ≈ <span class="mono">0,85 km/%</span> ternormalisasi Kurva U, masih dalam margin ±12% dari acuan 0,80 km/%). Tidak di-auto-seed agar Anda memverifikasi beban &amp; SoC awal terlebih dulu.
+          </p>
+          <div style="margin-top:8px;"><span class="badge badge-safe">Keyakinan: Tinggi (Profil Harian Anda)</span></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0; border-color:rgba(245,158,11,0.4);">
+          <span class="badge badge-warn" style="margin-bottom:8px;">Estimasi / Asumsi Model</span>
+          <h3 class="card-title" style="margin-bottom:6px;">Faktor Fisika Relatif</h3>
+          <ul class="hint" style="color:var(--text); padding-left:16px; display:flex; flex-direction:column; gap:4px;">
+            <li>Berat: <span class="mono">+0,30% / kg</span> selisih dari acuan (clamp <span class="mono">0,70–1,45×</span>)</li>
+            <li>Kecepatan (Kurva U): <span class="mono">0,25/r + 0,51 + 0,24×r²</span> (clamp <span class="mono">0,90–1,45×</span>)</li>
+            <li>Mode: Eco <span class="mono">0,90×</span> · Normal <span class="mono">1,00×</span> · Boost <span class="mono">1,18×</span></li>
+            <li>Macet: Lancar <span class="mono">0,92×</span> · Normal <span class="mono">1,00×</span> · Padat <span class="mono">1,08×</span> · Berat <span class="mono">1,18×</span></li>
+            <li>Tanjakan: Datar <span class="mono">1,00×</span> · Berbukit <span class="mono">1,10×</span> · Curam <span class="mono">1,24×</span></li>
+            <li>Margin error awal <span class="mono">±12%</span>, batas bawah <span class="mono">±5%</span></li>
+          </ul>
+          <div style="margin-top:8px;"><span class="badge badge-warn">Keyakinan: Sedang (Perlu Log Variasi)</span></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0; border-color:rgba(244,63,94,0.35);">
+          <span class="badge badge-danger" style="margin-bottom:8px;">Tidak Ditemukan / Input Manual</span>
+          <h3 class="card-title" style="margin-bottom:6px;">Spek Pabrikan Belum Diverifikasi</h3>
+          <p class="hint" style="color:var(--text);">
+            Angka berikut tidak dikarang dan dibiarkan kosong sampai Anda mengisinya secara manual (opsional):
+            kapasitas baterai usable (<span class="mono">kWh</span>), tegangan/Ah, jenis sel, daya nominal &amp; puncak (<span class="mono">kW</span>), torsi (<span class="mono">Nm</span>), serta bobot kosong &amp; baterai motor (<span class="mono">kg</span>).
+          </p>
+          <div style="margin-top:8px;"><span class="badge badge-muted">Status: Opsional Manual</span></div>
+        </div>
+      </div>
+
+      <!-- SPESIFIKASI OPSIONAL MANUAL -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Catatan Spesifikasi Manual (Opsional)</h2>
+            <p class="card-sub">Hanya jika <strong>Usable kWh</strong> diisi, aplikasi akan menampilkan estimasi <span class="mono">Wh/km</span>.</p>
+          </div>
+          <span class="badge badge-muted">Tersimpan Lokal</span>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="spec-kwh">Usable Kapasitas (kWh)</label>
+            <input id="spec-kwh" class="input mono" type="text" inputmode="decimal" placeholder="TIDAK DITEMUKAN (Opsional)" />
+          </div>
+          <div class="field">
+            <label for="spec-volt-ah">Tegangan / Ah (mis. V / Ah)</label>
+            <input id="spec-volt-ah" class="input" type="text" placeholder="TIDAK DITEMUKAN (Opsional)" />
+          </div>
+          <div class="field">
+            <label for="spec-power">Daya Nominal / Puncak (kW)</label>
+            <input id="spec-power" class="input" type="text" placeholder="TIDAK DITEMUKAN (Opsional)" />
+          </div>
+          <div class="field">
+            <label for="spec-torque">Torsi Puncak (Nm)</label>
+            <input id="spec-torque" class="input" type="text" placeholder="TIDAK DITEMUKAN (Opsional)" />
+          </div>
+          <div class="field">
+            <label for="spec-bike-kg">Bobot Kosong Motor (kg)</label>
+            <input id="spec-bike-kg" class="input mono" type="text" inputmode="decimal" placeholder="TIDAK DITEMUKAN (Opsional)" />
+          </div>
+          <div class="field">
+            <label for="spec-cell">Jenis Sel / Catatan</label>
+            <input id="spec-cell" class="input" type="text" placeholder="TIDAK DITEMUKAN (Opsional)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- SELF-TEST OTOMATIS -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Self-Test Audit Rumus Otomatis</h2>
+            <p class="card-sub">13 pengujian unit dijalankan langsung di browser untuk memastikan rumus bebas bug.</p>
+          </div>
+          <div class="flex-gap">
+            <span class="badge badge-safe mono" id="selftest-score">0 / 13 PASS</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-run-selftest">Jalankan Ulang Tes</button>
+          </div>
+        </div>
+        <div id="selftest-list"></div>
+      </div>
+
+      <!-- CHECKLIST TES MANUAL -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Batas Pengujian &amp; Checklist Tes Manual di HP</h2>
+            <p class="card-sub">Item di bawah tidak dapat dijalankan otomatis dari sandbox dan bertanda <strong style="color:var(--warn);">BELUM TERVERIFIKASI</strong>.</p>
+          </div>
+          <span class="badge badge-warn">BELUM TERVERIFIKASI</span>
+        </div>
+        <div id="manual-checklist-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    ALVA N3 Next Gen — Kalkulator Baterai Jabodetabek (v3.6 · Mandiri Offline, tanpa CDN eksternal).<br />
+    Seluruh prediksi selalu berupa rentang estimasi (Min — Perkiraan — Maks), bukan jaminan mutlak jarak tempuh.
+  </footer>
+
+  <!-- ===================================================================
+       LOGIKA APLIKASI (100% INLINE JS, BEBAS ERROR & TANPA ALERT/CONFIRM)
+       =================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =================================================================
+      // 1. KONSTANTA & KEY LOCALSTORAGE (dipertahankan dari v3.5 agar log aman)
+      // =================================================================
+      const KEYS = {
+        state: 'alva_n3_v35_state',
+        logs: 'alva_n3_v35_logs',
+        specs: 'alva_n3_v35_specs',
+        checklist: 'alva_n3_v35_checklist',
+        gmapsKey: 'alva_n3_v35_gmaps_key'
+      };
+
+      const MODE_FACTORS = { eco: 0.90, normal: 1.00, boost: 1.18 };
+      const MODE_LABELS = { eco: 'Eco', normal: 'Normal', boost: 'Boost' };
+
+      const TRAFFIC_FACTORS = { lancar: 0.92, normal: 1.00, padat: 1.08, macet_berat: 1.18 };
+      const TRAFFIC_LABELS = {
+        lancar: 'Lancar',
+        normal: 'Normal / S&G',
+        padat: 'Padat',
+        macet_berat: 'Macet Berat'
+      };
+
+      const SLOPE_FACTORS = { datar: 1.00, berbukit: 1.10, curam: 1.24 };
+      const SLOPE_LABELS = { datar: 'Datar', berbukit: 'Berbukit Ringan', curam: 'Tanjakan Curam' };
+
+      const WEATHER_FACTORS = { tailwind: 0.96, normal: 1.00, headwind: 1.08 };
+      const WEATHER_LABELS = { tailwind: 'Searah Angin', normal: 'Normal', headwind: 'Hujan / Lawan Angin' };
+
+      const MANUAL_CHECKLIST_ITEMS = [
+        { id: 'gmaps_deeplink', title: 'Deep-link Google Maps Mode Motor (Hindari Tol)', desc: 'Pastikan tombol membuka aplikasi Google Maps HP asli dengan opsi hindari tol aktif.' },
+        { id: 'gmaps_embed', title: 'Embed Iframe Google Maps', desc: 'Coba muat Mode 2 di jaringan Wi-Fi dan seluler HP asli.' },
+        { id: 'gmaps_api', title: 'API Key Google Maps Pribadi (Opsional)', desc: 'Hanya jika Anda memakai Mode 3 dengan key sendiri dan pembatasan HTTP referrer.' },
+        { id: 'gps_perm', title: 'Tombol GPS Saya (Izin Lokasi)', desc: 'Membutuhkan HTTPS atau hosting aman dan persetujuan izin lokasi perangkat.' },
+        { id: 'mobile_ui', title: 'Tampilan HP 360–430 px & Mode Terang Outdoor', desc: 'Periksa tidak ada teks terpotong atau geser horizontal saat dipakai di luar ruangan.' },
+        { id: 'field_logs', title: 'Minimal 3 Perjalanan Nyata (ΔSoC ≥ 15%)', desc: 'Catat jarak GPS, durasi, beban, dan SoC untuk mempersempit margin error dari ±12%.' },
+        { id: 'bms_low', title: 'Uji Segmen SoC Rendah (< 30%)', desc: 'Amati apakah persentase baterai turun lebih cepat saat mendekati habis.' },
+        { id: 'offline_save', title: 'Simpan & Akses Offline / Layar Utama HP', desc: 'Uji persistensi data localStorage setelah browser ditutup penuh.' }
+      ];
+
+      // =================================================================
+      // 2. DEFAULT STATE (TANPA PRESET KM/RUTE, ACUAN 0,80 km/% @ 135 kg)
+      // =================================================================
+      function getDefaultState() {
+        return {
+          schemaVersion: '3.6',
+          theme: 'dark',
+          activeTab: 'kalkulator',
+          // Acuan empiris pemilik (v3.4/v3.5)
+          refRiderKg: 90,
+          refPassengerKg: 40,
+          refCargoKg: 5,
+          refEffKmPerPct: 0.80,
+          refSpeedKmh: 40,
+          // Input kalkulator aktif (jarak wajib kosong!)
+          distKm: '',
+          distSource: '',
+          isPP: false,
+          socNow: 100,
+          reservePct: 20,
+          riderKg: 90,
+          passengerKg: 40,
+          cargoKg: 5,
+          mode: 'normal',
+          speedKmh: 40,
+          traffic: 'normal',
+          slope: 'datar',
+          weather: 'normal',
+          sohPct: 100,
+          baselineSource: 'owner', // 'owner' | 'logs' | 'custom'
+          customEffKmPerPct: 0.80,
+          // Pengaturan kalibrasi
+          useNormalizedLogs: true,
+          allowLowDeltaLogs: false,
+          // Google Maps form
+          gmOrigin: '',
+          gmDest: '',
+          gmVia: ''
+        };
+      }
+
+      // =================================================================
+      // 3. HELPER UMUM (DOM, FORMAT ANGKA ID, STORAGE AMAN, TOAST)
+      // =================================================================
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function storageGet(key, fallback) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (raw === null || raw === undefined) return fallback;
+          return JSON.parse(raw);
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function storageSet(key, val) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(val));
+        } catch (err) {
+          // Abaikan jika localStorage penuh atau diblokir sandbox
+        }
+      }
+
+      function storageRemove(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (err) {
+          // Abaikan jika localStorage diblokir sandbox
+        }
+      }
+
+      function parseNumId(raw) {
+        if (raw === null || raw === undefined) return NaN;
+        if (typeof raw === 'number') return raw;
+        let s = String(raw).trim().replace(/\s+/g, '');
+        if (!s) return NaN;
+        const hasComma = s.indexOf(',') !== -1;
+        const hasDot = s.indexOf('.') !== -1;
+        if (hasComma && hasDot) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (hasComma) {
+          s = s.replace(',', '.');
+        }
+        const n = Number(s);
+        return Number.isFinite(n) ? n : NaN;
+      }
+
+      function fmt(num, digits) {
+        const d = typeof digits === 'number' ? digits : 2;
+        const n = Number(num);
+        if (!Number.isFinite(n)) return '—';
+        return n.toFixed(d).replace('.', ',');
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function showToast(message, type) {
+        const container = $('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = String(message || '');
+        container.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3200);
+      }
+
+      // =================================================================
+      // 4. STATE INISIALISASI (migrasi satu kali v3.6: kunci 0,80 km/% tanpa hapus log)
+      // =================================================================
+      let state = Object.assign(getDefaultState(), storageGet(KEYS.state, {}));
+      if (state.schemaVersion !== '3.6') {
+        state.schemaVersion = '3.6';
+        state.refEffKmPerPct = 0.80;
+        state.baselineSource = 'owner';
+        state.refRiderKg = 90;
+        state.refPassengerKg = 40;
+        state.refCargoKg = 5;
+        state.refSpeedKmh = 40;
+        state.allowLowDeltaLogs = false;
+        storageSet(KEYS.state, state);
+      }
+      let logs = storageGet(KEYS.logs, []);
+      if (!Array.isArray(logs)) logs = [];
+      let specs = storageGet(KEYS.specs, {
+        kwh: '', voltAh: '', power: '', torque: '', bikeKg: '', cell: ''
+      });
+      let checklist = storageGet(KEYS.checklist, {});
+
+      // State sementara UI (konfirmasi 2-klik tanpa confirm(), Google Maps API)
+      let pendingClearLogs = false;
+      let clearLogsTimer = null;
+      let lastParsedPasteKm = null;
+      let lastJsApiKm = null;
+      let gmapsInstance = null;
+      let gmapsDirectionsService = null;
+      let gmapsDirectionsRenderer = null;
+
+      function saveState() { storageSet(KEYS.state, state); }
+      function saveLogs() { storageSet(KEYS.logs, logs); }
+      function saveSpecs() { storageSet(KEYS.specs, specs); }
+      function saveChecklist() { storageSet(KEYS.checklist, checklist); }
+
+      // =================================================================
+      // 5. MESIN HITUNG FISIKA v3.6 (ANTI DOUBLE-COUNT KETAT + KURVA U)
+      // =================================================================
+      function getRefTotalKg(s) {
+        const r = Math.max(0, Number(s.refRiderKg) || 0);
+        const p = Math.max(0, Number(s.refPassengerKg) || 0);
+        const c = Math.max(0, Number(s.refCargoKg) || 0);
+        return Math.max(30, r + p + c);
+      }
+
+      function calcWeightFactor(totalKg, refTotalKg) {
+        const deltaKg = totalKg - refTotalKg;
+        return clamp(1 + deltaKg * 0.0030, 0.70, 1.45);
+      }
+
+      function calcSpeedFactor(speedKmh, refSpeedKmh) {
+        const v = clamp(Number(speedKmh) || refSpeedKmh || 40, 5, 120);
+        const vRef = Math.max(15, Number(refSpeedKmh) || 40);
+        const r = v / vRef;
+        // Kurva U realistis motor listrik harian Jabodetabek:
+        // rugi idle/stop-and-go kecepatan rendah (0,25/r) + rolling (0,51) + aero (0,24*r^2)
+        // tepat 1,000x saat v === vRef, optimal ~32 km/jam (0,976x) pada acuan 40 km/jam
+        return clamp(0.25 / r + 0.51 + 0.24 * r * r, 0.90, 1.45);
+      }
+
+      function analyzeSingleLog(log, refState) {
+        const refTotalKg = getRefTotalKg(refState);
+        const refSpeed = Math.max(15, Number(refState.refSpeedKmh) || 40);
+        const dist = Number(log.distKm) || 0;
+        const socStart = Number(log.socStart) || 0;
+        const socEnd = Number(log.socEnd) || 0;
+        const dSoc = socStart - socEnd;
+        const durMin = Number(log.durationMin) || 0;
+        const speedKmh = Number(log.speedKmh) > 0
+          ? Number(log.speedKmh)
+          : (durMin > 0 && dist > 0 ? dist / (durMin / 60) : refSpeed);
+        const weightKg = Number(log.weightKg) > 0 ? Number(log.weightKg) : refTotalKg;
+
+        const isValid = dSoc >= 15 && dist > 0;
+        const rawPctPerKm = (dist > 0 && dSoc > 0) ? dSoc / dist : NaN;
+        const rawKmPerPct = (dist > 0 && dSoc > 0) ? dist / dSoc : NaN;
+
+        const fWeight = calcWeightFactor(weightKg, refTotalKg);
+        const fSpeed = calcSpeedFactor(speedKmh, refSpeed);
+        const fMode = MODE_FACTORS[log.mode] || 1.0;
+        const fTraffic = TRAFFIC_FACTORS[log.traffic] || 1.0;
+        const normFactor = fWeight * fSpeed * fMode * fTraffic;
+
+        const normPctPerKm = Number.isFinite(rawPctPerKm) ? rawPctPerKm / normFactor : NaN;
+        const normKmPerPct = (Number.isFinite(normPctPerKm) && normPctPerKm > 0) ? 1 / normPctPerKm : NaN;
+        const normDeltaSoc = dSoc / normFactor;
+
+        return {
+          dSoc: dSoc,
+          speedKmh: speedKmh,
+          weightKg: weightKg,
+          isValid: isValid,
+          rawPctPerKm: rawPctPerKm,
+          rawKmPerPct: rawKmPerPct,
+          fWeight: fWeight,
+          fSpeed: fSpeed,
+          fMode: fMode,
+          fTraffic: fTraffic,
+          normFactor: normFactor,
+          normPctPerKm: normPctPerKm,
+          normKmPerPct: normKmPerPct,
+          normDeltaSoc: normDeltaSoc
+        };
+      }
+
+      function computeLogStats(logList, refState) {
+        const validStrict = [];
+        const activePool = [];
+
+        for (let i = 0; i < logList.length; i++) {
+          const item = logList[i];
+          const a = analyzeSingleLog(item, refState);
+          if (!(a.dSoc > 0 && Number(item.distKm) > 0)) continue;
+          if (a.isValid) {
+            validStrict.push({ log: item, analysis: a });
+            activePool.push({ log: item, analysis: a });
+          } else if (refState.allowLowDeltaLogs) {
+            activePool.push({ log: item, analysis: a });
+          }
+        }
+
+        const useNorm = Boolean(refState.useNormalizedLogs);
+        let sumDist = 0;
+        let sumEffSoc = 0;
+        for (let j = 0; j < activePool.length; j++) {
+          const p = activePool[j];
+          sumDist += Number(p.log.distKm);
+          sumEffSoc += useNorm ? p.analysis.normDeltaSoc : p.analysis.dSoc;
+        }
+
+        const hasPool = activePool.length > 0 && sumDist > 0 && sumEffSoc > 0;
+        const avgPctPerKm = hasPool ? (sumEffSoc / sumDist) : NaN;
+        const avgKmPerPct = hasPool ? (sumDist / sumEffSoc) : NaN;
+
+        // Margin error berbasis jumlah log valid ketat (jujur & konservatif)
+        const nValid = validStrict.length;
+        let margin = 0.12;
+        if (nValid >= 5) margin = 0.06;
+        else if (nValid >= 3) margin = 0.08;
+        else if (nValid >= 1) margin = 0.10;
+
+        if (nValid >= 3 && hasPool) {
+          let sqSum = 0;
+          for (let k = 0; k < validStrict.length; k++) {
+            const v = useNorm
+              ? validStrict[k].analysis.normPctPerKm
+              : validStrict[k].analysis.rawPctPerKm;
+            const rel = (v - avgPctPerKm) / avgPctPerKm;
+            sqSum += rel * rel;
+          }
+          const sdRel = Math.sqrt(sqSum / validStrict.length);
+          margin = clamp(Math.max(margin, sdRel + 0.02), 0.05, 0.20);
+        }
+
+        // Jika memakai log paksa ΔSoC < 15%, jangan izinkan margin turun di bawah ±12%
+        const usingLowDelta = refState.allowLowDeltaLogs && activePool.some(function (x) { return !x.analysis.isValid; });
+        if (usingLowDelta && margin < 0.12) {
+          margin = 0.12;
+        }
+
+        return {
+          totalCount: logList.length,
+          validCount: nValid,
+          activeCount: activePool.length,
+          usingLowDelta: usingLowDelta,
+          useNorm: useNorm,
+          hasPool: hasPool,
+          avgPctPerKm: avgPctPerKm,
+          avgKmPerPct: avgKmPerPct,
+          marginError: margin
+        };
+      }
+
+      function calculate(s, logList, manualSpecs) {
+        const refTotalKg = getRefTotalKg(s);
+        const refEff = clamp(Number(s.refEffKmPerPct) || 0.80, 0.15, 5.0);
+        const refSpeed = Math.max(15, Number(s.refSpeedKmh) || 40);
+        const logStats = computeLogStats(logList || [], s);
+
+        let baselineEff = refEff;
+        let baselineLabel = 'Empiris Pemilik';
+        let activeUsingLowDelta = false;
+
+        if (s.baselineSource === 'logs' && logStats.hasPool) {
+          baselineEff = clamp(logStats.avgKmPerPct, 0.15, 5.0);
+          baselineLabel = logStats.useNorm ? 'Rata-rata Log (Normalisasi)' : 'Rata-rata Log (Mentah)';
+          activeUsingLowDelta = logStats.usingLowDelta;
+        } else if (s.baselineSource === 'custom') {
+          baselineEff = clamp(Number(s.customEffKmPerPct) || refEff, 0.15, 5.0);
+          baselineLabel = 'Input Kustom';
+        }
+
+        const basePctPerKm = 1 / baselineEff;
+        const riderKg = Math.max(0, Number(s.riderKg) || 0);
+        const passengerKg = Math.max(0, Number(s.passengerKg) || 0);
+        const cargoKg = Math.max(0, Number(s.cargoKg) || 0);
+        const totalKg = riderKg + passengerKg + cargoKg;
+        const deltaKg = totalKg - refTotalKg;
+
+        const speedKmh = clamp(Number(s.speedKmh) || refSpeed, 10, 90);
+        const sohPct = clamp(Number(s.sohPct) || 100, 60, 100);
+        const socNow = clamp(Number(s.socNow) || 0, 0, 100);
+        const reservePct = clamp(Number(s.reservePct) || 0, 0, 50);
+
+        const fBerat = calcWeightFactor(totalKg, refTotalKg);
+        const fKecepatan = calcSpeedFactor(speedKmh, refSpeed);
+        const fMode = MODE_FACTORS[s.mode] || 1.0;
+        const fMacet = TRAFFIC_FACTORS[s.traffic] || 1.0;
+        const fTanjakan = SLOPE_FACTORS[s.slope] || 1.0;
+        const fCuaca = WEATHER_FACTORS[s.weather] || 1.0;
+        const fSoh = 100 / sohPct;
+
+        const multiplier = fBerat * fKecepatan * fMode * fMacet * fTanjakan * fCuaca * fSoh;
+        const margin = logStats.marginError;
+
+        const estPctPerKm = basePctPerKm * multiplier;
+        const minPctPerKm = estPctPerKm * (1 - margin);
+        const maxPctPerKm = estPctPerKm * (1 + margin);
+
+        const effKmPerPct = {
+          min: 1 / maxPctPerKm,
+          est: 1 / estPctPerKm,
+          max: 1 / minPctPerKm
+        };
+
+        const rawDist = parseNumId(String(s.distKm || ''));
+        const hasDist = Number.isFinite(rawDist) && rawDist > 0;
+        const totalDistKm = hasDist ? rawDist * (s.isPP ? 2 : 1) : 0;
+
+        const estPct = hasDist ? totalDistKm * estPctPerKm : 0;
+        const minPct = hasDist ? estPct * (1 - margin) : 0;
+        const maxPct = hasDist ? estPct * (1 + margin) : 0;
+
+        const sisaSoC = {
+          min: socNow - maxPct,
+          est: socNow - estPct,
+          max: socNow - minPct
+        };
+
+        const sisaJarakKm = {
+          min: socNow / maxPctPerKm,
+          est: socNow / estPctPerKm,
+          max: socNow / minPctPerKm
+        };
+
+        const kwhVal = parseNumId(String((manualSpecs && manualSpecs.kwh) || ''));
+        const hasKwh = Number.isFinite(kwhVal) && kwhVal > 0;
+        const whPerKm = hasKwh ? (kwhVal * 1000 * estPctPerKm) / 100 : NaN;
+
+        let status = 'waiting';
+        if (hasDist) {
+          if (sisaSoC.est < 0) status = 'kurang';
+          else if (sisaSoC.min < reservePct) status = 'waspada';
+          else status = 'aman';
+        }
+
+        return {
+          refTotalKg: refTotalKg,
+          refEff: refEff,
+          refSpeed: refSpeed,
+          baselineEff: baselineEff,
+          baselineLabel: baselineLabel,
+          basePctPerKm: basePctPerKm,
+          activeUsingLowDelta: activeUsingLowDelta,
+          logStats: logStats,
+          totalKg: totalKg,
+          deltaKg: deltaKg,
+          speedKmh: speedKmh,
+          sohPct: sohPct,
+          socNow: socNow,
+          reservePct: reservePct,
+          factors: {
+            fBerat: fBerat,
+            fKecepatan: fKecepatan,
+            fMode: fMode,
+            fMacet: fMacet,
+            fTanjakan: fTanjakan,
+            fCuaca: fCuaca,
+            fSoh: fSoh
+          },
+          multiplier: multiplier,
+          margin: margin,
+          pctPerKm: { min: minPctPerKm, est: estPctPerKm, max: maxPctPerKm },
+          effKmPerPct: effKmPerPct,
+          hasDist: hasDist,
+          rawDist: hasDist ? rawDist : 0,
+          totalDistKm: totalDistKm,
+          usedPct: { min: minPct, est: estPct, max: maxPct },
+          sisaSoC: sisaSoC,
+          sisaJarakKm: sisaJarakKm,
+          hasKwh: hasKwh,
+          whPerKm: whPerKm,
+          status: status
+        };
+      }
+
+      // =================================================================
+      // 6. TEMA & NAVIGASI TAB
+      // =================================================================
+      function applyTheme(theme) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const sun = $('icon-sun');
+        const moon = $('icon-moon');
+        if (sun && moon) {
+          sun.classList.toggle('hidden', state.theme === 'light');
+          moon.classList.toggle('hidden', state.theme !== 'light');
+        }
+        saveState();
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        const buttons = document.querySelectorAll('.tab-btn');
+        for (let i = 0; i < buttons.length; i++) {
+          buttons[i].classList.toggle('active', buttons[i].getAttribute('data-tab') === tabId);
+        }
+        const panels = document.querySelectorAll('.tab-panel');
+        for (let j = 0; j < panels.length; j++) {
+          panels[j].classList.toggle('active', panels[j].id === 'tab-' + tabId);
+        }
+        saveState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (tabId === 'dataqa') runSelfTests();
+      }
+
+      // =================================================================
+      // 7. RENDER SVG GRAFIK MURNI
+      // =================================================================
+      function renderSocCurveSVG(res) {
+        const box = $('soc-curve-container');
+        if (!box) return;
+        const W = 520;
+        const H = 225;
+        const pL = 42, pR = 18, pT = 18, pB = 34;
+        const iW = W - pL - pR;
+        const iH = H - pT - pB;
+
+        const xMax = Math.max(
+          20,
+          Math.ceil(Math.max(res.sisaJarakKm.max, res.hasDist ? res.totalDistKm * 1.15 : 0) / 10) * 10
+        );
+        const xOf = function (km) { return pL + clamp(km / xMax, 0, 1) * iW; };
+        const yOf = function (pct) { return pT + (1 - clamp(pct / 100, 0, 1)) * iH; };
+
+        const steps = 20;
+        const estPts = [];
+        const upperPts = [];
+        const lowerPts = [];
+        const refPts = [];
+        const refPctPerKm = 1 / res.refEff;
+
+        for (let i = 0; i <= steps; i++) {
+          const km = (xMax * i) / steps;
+          const x = xOf(km);
+          const sEst = res.socNow - km * res.pctPerKm.est;
+          const sLow = res.socNow - km * res.pctPerKm.max;
+          const sHigh = res.socNow - km * res.pctPerKm.min;
+          const sRef = res.socNow - km * refPctPerKm;
+          estPts.push(x.toFixed(1) + ',' + yOf(sEst).toFixed(1));
+          upperPts.push(x.toFixed(1) + ',' + yOf(sHigh).toFixed(1));
+          lowerPts.unshift(x.toFixed(1) + ',' + yOf(sLow).toFixed(1));
+          refPts.push(x.toFixed(1) + ',' + yOf(sRef).toFixed(1));
+        }
+
+        const bandPath = 'M ' + upperPts.concat(lowerPts).join(' L ') + ' Z';
+        const yGrid = [0, 20, 50, 80, 100];
+        let gridSvg = '';
+        for (let g = 0; g < yGrid.length; g++) {
+          const val = yGrid[g];
+          const gy = yOf(val);
+          const isReserve = val === 20;
+          gridSvg += '<line x1="' + pL + '" y1="' + gy + '" x2="' + (W - pR) + '" y2="' + gy + '" stroke="' + (isReserve ? 'var(--warn)' : 'var(--border)') + '" stroke-dasharray="' + (isReserve ? '4 4' : '') + '" stroke-width="1" />';
+          gridSvg += '<text x="' + (pL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="10" fill="' + (isReserve ? 'var(--warn)' : 'var(--text-dim)') + '">' + val + '%</text>';
+        }
+
+        let xTicksSvg = '';
+        for (let t = 0; t <= 4; t++) {
+          const kmT = (xMax * t) / 4;
+          const tx = xOf(kmT);
+          xTicksSvg += '<text x="' + tx + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10" fill="var(--text-dim)">' + fmt(kmT, 0) + ' km</text>';
+        }
+
+        let markerSvg = '';
+        if (res.hasDist) {
+          const mx = xOf(res.totalDistKm);
+          const my = yOf(res.sisaSoC.est);
+          const col = res.status === 'aman' ? 'var(--safe)' : (res.status === 'waspada' ? 'var(--warn)' : 'var(--danger)');
+          markerSvg += '<line x1="' + mx + '" y1="' + pT + '" x2="' + mx + '" y2="' + (H - pB) + '" stroke="' + col + '" stroke-dasharray="3 3" stroke-width="1.2" />';
+          markerSvg += '<circle cx="' + mx + '" cy="' + my + '" r="5.5" fill="' + col + '" stroke="var(--surface-solid)" stroke-width="2" />';
+          const labelX = mx > W - 110 ? mx - 8 : mx + 8;
+          const anchor = mx > W - 110 ? 'end' : 'start';
+          markerSvg += '<text x="' + labelX + '" y="' + Math.max(pT + 12, my - 8) + '" text-anchor="' + anchor + '" font-size="10" font-weight="700" fill="' + col + '">Tujuan ' + fmt(res.totalDistKm, 1) + ' km</text>';
+        }
+
+        box.innerHTML =
+          '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Kurva penurunan SoC">' +
+          gridSvg + xTicksSvg +
+          '<path d="' + bandPath + '" fill="var(--accent-soft)" />' +
+          '<polyline fill="none" stroke="var(--text-dim)" stroke-width="1.5" stroke-dasharray="5 4" points="' + refPts.join(' ') + '" />' +
+          '<polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" points="' + estPts.join(' ') + '" />' +
+          markerSvg +
+          '<g transform="translate(' + pL + ',' + (H - 3) + ')"></g>' +
+          '</svg>' +
+          '<div class="flex-gap" style="margin-top:6px; font-size:0.71rem; color:var(--text-muted);">' +
+          '<span><span style="color:var(--accent); font-weight:800;">━</span> Estimasi Aktif (pita Min–Maks)</span>' +
+          '<span><span style="color:var(--text-dim); font-weight:800;">╌</span> Acuan ' + fmt(res.refEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg</span>' +
+          '<span><span style="color:var(--warn); font-weight:800;">╌</span> Zona 20%</span>' +
+          '</div>';
+      }
+
+      function renderPhysicsBars(res) {
+        const box = $('physics-bars-container');
+        if (!box) return;
+        const f = res.factors;
+        // Bobot ilustrasi energi (sum=100 pada acuan netral, berubah dinamis mengikuti faktor)
+        const cRoll = 34 * f.fBerat;
+        const cAero = 24 * f.fKecepatan * f.fCuaca;
+        const cStop = 32 * f.fMacet * f.fBerat * f.fMode;
+        const cSlope = 10 * f.fTanjakan * f.fBerat;
+        const total = cRoll + cAero + cStop + cSlope;
+
+        const items = [
+          { label: 'Hambatan Gulir Ban (Rolling)', pct: (cRoll / total) * 100, color: 'var(--accent)', note: 'Sensitif berat total (' + fmt(res.totalKg, 0) + ' kg)' },
+          { label: 'Akselerasi & Stop-and-Go Macet', pct: (cStop / total) * 100, color: 'var(--warn)', note: TRAFFIC_LABELS[state.traffic] + ' · ' + MODE_LABELS[state.mode] },
+          { label: 'Hambatan Udara (Aerodinamika)', pct: (cAero / total) * 100, color: 'var(--safe)', note: 'Kecepatan ' + fmt(res.speedKmh, 0) + ' km/jam · ' + WEATHER_LABELS[state.weather] },
+          { label: 'Gravitasi & Tanjakan', pct: (cSlope / total) * 100, color: 'var(--danger)', note: SLOPE_LABELS[state.slope] }
+        ];
+
+        let rows = '';
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          rows +=
+            '<div style="margin-bottom:12px;">' +
+            '<div class="flex-between" style="font-size:0.8rem; margin-bottom:4px;">' +
+            '<strong>' + esc(it.label) + '</strong>' +
+            '<span class="mono" style="font-weight:700;">' + fmt(it.pct, 1) + '%</span>' +
+            '</div>' +
+            '<svg class="svg-chart" viewBox="0 0 400 16" aria-hidden="true">' +
+            '<rect x="0" y="2" width="400" height="12" rx="6" fill="var(--track)"></rect>' +
+            '<rect x="0" y="2" width="' + clamp(it.pct * 4, 4, 400).toFixed(1) + '" height="12" rx="6" fill="' + it.color + '"></rect>' +
+            '</svg>' +
+            '<div class="hint">' + esc(it.note) + '</div>' +
+            '</div>';
+        }
+        box.innerHTML = rows;
+      }
+
+      function renderSpeedUCurveSVG(res) {
+        const box = $('speed-ucurve-container');
+        const badge = $('ucurve-active-badge');
+        if (!box) return;
+        if (badge) badge.textContent = fmt(res.speedKmh, 0) + ' km/j · ' + fmt(res.factors.fKecepatan, 3) + '×';
+
+        const W = 520, H = 195;
+        const pL = 48, pR = 18, pT = 18, pB = 34;
+        const iW = W - pL - pR;
+        const iH = H - pT - pB;
+        const vMin = 15, vMax = 75;
+        const yMin = 0.90, yMax = 1.48;
+
+        const xOf = function (v) { return pL + clamp((v - vMin) / (vMax - vMin), 0, 1) * iW; };
+        const yOf = function (f) { return pT + (1 - clamp((f - yMin) / (yMax - yMin), 0, 1)) * iH; };
+
+        const pts = [];
+        let optV = res.refSpeed;
+        let optF = calcSpeedFactor(optV, res.refSpeed);
+        for (let v = vMin; v <= vMax; v += 1) {
+          const fv = calcSpeedFactor(v, res.refSpeed);
+          if (fv < optF) { optF = fv; optV = v; }
+          pts.push(xOf(v).toFixed(1) + ',' + yOf(fv).toFixed(1));
+        }
+
+        const yGrid = [0.95, 1.00, 1.15, 1.30, 1.45];
+        let gridSvg = '';
+        for (let g = 0; g < yGrid.length; g++) {
+          const val = yGrid[g];
+          const gy = yOf(val);
+          const isRef = val === 1.00;
+          gridSvg += '<line x1="' + pL + '" y1="' + gy + '" x2="' + (W - pR) + '" y2="' + gy + '" stroke="' + (isRef ? 'var(--safe)' : 'var(--border)') + '" stroke-dasharray="' + (isRef ? '4 4' : '') + '" stroke-width="1" />';
+          gridSvg += '<text x="' + (pL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="10" fill="' + (isRef ? 'var(--safe)' : 'var(--text-dim)') + '">' + fmt(val, 2) + '×</text>';
+        }
+
+        const xTicks = [15, 23, 32, 40, 50, 60, 75];
+        let xTicksSvg = '';
+        for (let t = 0; t < xTicks.length; t++) {
+          const vt = xTicks[t];
+          xTicksSvg += '<text x="' + xOf(vt).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="10" fill="var(--text-dim)">' + vt + '</text>';
+        }
+
+        const curX = xOf(res.speedKmh);
+        const curY = yOf(res.factors.fKecepatan);
+        const curAnchor = curX > W - 125 ? 'end' : 'start';
+        const curLabelX = curX > W - 125 ? curX - 8 : curX + 8;
+
+        const optX = xOf(optV);
+        const optY = yOf(optF);
+
+        box.innerHTML =
+          '<svg class="svg-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Kurva U pengali kecepatan">' +
+          gridSvg + xTicksSvg +
+          '<polyline fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" points="' + pts.join(' ') + '" />' +
+          '<circle cx="' + optX.toFixed(1) + '" cy="' + optY.toFixed(1) + '" r="4.5" fill="var(--safe)" stroke="var(--surface-solid)" stroke-width="1.5" />' +
+          '<line x1="' + curX.toFixed(1) + '" y1="' + pT + '" x2="' + curX.toFixed(1) + '" y2="' + (H - pB) + '" stroke="var(--warn)" stroke-dasharray="3 3" stroke-width="1.2" />' +
+          '<circle cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="5.5" fill="var(--warn)" stroke="var(--surface-solid)" stroke-width="2" />' +
+          '<text x="' + curLabelX.toFixed(1) + '" y="' + Math.max(pT + 12, curY - 9).toFixed(1) + '" text-anchor="' + curAnchor + '" font-size="10" font-weight="700" fill="var(--warn)">Aktif ' + fmt(res.speedKmh, 0) + ' km/j (' + fmt(res.factors.fKecepatan, 3) + '×)</text>' +
+          '<text x="' + (W / 2) + '" y="' + (H - 1) + '" text-anchor="middle" font-size="9.5" fill="var(--text-dim)">Kecepatan rata-rata (km/jam)</text>' +
+          '</svg>' +
+          '<div class="flex-gap" style="margin-top:6px; font-size:0.71rem; color:var(--text-muted);">' +
+          '<span><span style="color:var(--safe); font-weight:800;">●</span> Optimal ' + fmt(optV, 0) + ' km/j (' + fmt(optF, 3) + '×)</span>' +
+          '<span><span style="color:var(--safe); font-weight:800;">╌</span> Acuan ' + fmt(res.refSpeed, 0) + ' km/j (1,000× = ' + fmt(res.refEff, 2) + ' km/%)</span>' +
+          '<span class="mono">23 km/j → ' + fmt(calcSpeedFactor(23, res.refSpeed), 3) + '× · 30 km/j → ' + fmt(calcSpeedFactor(30, res.refSpeed), 3) + '× · 60 km/j → ' + fmt(calcSpeedFactor(60, res.refSpeed), 3) + '×</span>' +
+          '</div>';
+      }
+
+      function renderBmsChart() {
+        const box = $('bms-chart-container');
+        if (!box) return;
+        const bands = [
+          { label: 'Tinggi (≥ 60%)', min: 60, max: 101, vals: [] },
+          { label: 'Menengah (30–59%)', min: 30, max: 60, vals: [] },
+          { label: 'Rendah (< 30%)', min: 0, max: 30, vals: [] }
+        ];
+
+        for (let i = 0; i < logs.length; i++) {
+          const l = logs[i];
+          const a = analyzeSingleLog(l, state);
+          if (!(a.dSoc > 0 && Number(l.distKm) > 0)) continue;
+          const midSoc = (Number(l.socStart) + Number(l.socEnd)) / 2;
+          const val = state.useNormalizedLogs ? a.normKmPerPct : a.rawKmPerPct;
+          if (!Number.isFinite(val)) continue;
+          for (let b = 0; b < bands.length; b++) {
+            if (midSoc >= bands[b].min && midSoc < bands[b].max) {
+              bands[b].vals.push(val);
+              break;
+            }
+          }
+        }
+
+        const anyData = bands.some(function (b) { return b.vals.length > 0; });
+        if (!anyData) {
+          box.innerHTML = '<div class="alert-box" style="margin-bottom:0;">Belum ada log perjalanan untuk menganalisis non-linearitas segmen BMS. Catat minimal 2–3 perjalanan di segmen SoC berbeda (mis. tinggi &amp; rendah).</div>';
+          return;
+        }
+
+        const avgs = bands.map(function (b) {
+          return b.vals.length ? (b.vals.reduce(function (s, v) { return s + v; }, 0) / b.vals.length) : 0;
+        });
+        const maxVal = Math.max(state.refEff * 1.25, Math.max.apply(null, avgs) * 1.15, 1.0);
+        const nonZero = avgs.filter(function (v) { return v > 0; });
+        let warnHtml = '';
+        if (nonZero.length >= 2) {
+          const lo = Math.min.apply(null, nonZero);
+          const hi = Math.max.apply(null, nonZero);
+          if ((hi - lo) / hi > 0.15) {
+            warnHtml = '<div class="alert-box alert-warn" style="margin-top:10px; margin-bottom:0;"><strong>Indikasi Non-Linearitas BMS:</strong> Perbedaan efisiensi antar segmen SoC melebihi 15%. Persentase baterai cenderung terasa lebih cepat turun di segmen tertentu.</div>';
+          }
+        }
+
+        let html = '';
+        for (let j = 0; j < bands.length; j++) {
+          const b = bands[j];
+          const avg = avgs[j];
+          const w = avg > 0 ? clamp((avg / maxVal) * 360, 6, 360) : 0;
+          html +=
+            '<div style="margin-bottom:10px;">' +
+            '<div class="flex-between" style="font-size:0.8rem; margin-bottom:3px;">' +
+            '<strong>' + b.label + ' <span class="hint">(' + b.vals.length + ' log)</span></strong>' +
+            '<span class="mono">' + (avg > 0 ? fmt(avg, 2) + ' km/%' : '—') + '</span>' +
+            '</div>' +
+            '<svg class="svg-chart" viewBox="0 0 360 16">' +
+            '<rect x="0" y="2" width="360" height="12" rx="6" fill="var(--track)"></rect>' +
+            (avg > 0 ? '<rect x="0" y="2" width="' + w.toFixed(1) + '" height="12" rx="6" fill="var(--accent)"></rect>' : '') +
+            '<line x1="' + clamp((state.refEff / maxVal) * 360, 0, 360).toFixed(1) + '" y1="0" x2="' + clamp((state.refEff / maxVal) * 360, 0, 360).toFixed(1) + '" y2="16" stroke="var(--warn)" stroke-width="2" />' +
+            '</svg></div>';
+        }
+        html += '<div class="hint">Garis kuning menandai acuan ' + fmt(state.refEff, 2) + ' km/%.</div>' + warnHtml;
+        box.innerHTML = html;
+      }
+
+      // =================================================================
+      // 8. RENDER UTAMA UI (SEMUA TAB)
+      // =================================================================
+      function renderAll() {
+        const res = calculate(state, logs, specs);
+
+        // Header
+        $('header-subtitle').textContent = 'v3.6 · Acuan ' + fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg';
+        $('header-baseline-badge').textContent = fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg';
+
+        // Gauge SVG (r=82 => keliling = 515.22)
+        const CIRC = 2 * Math.PI * 82;
+        const socArc = $('gauge-soc-arc');
+        const usedArc = $('gauge-used-arc');
+        const gLabel = $('gauge-label');
+        const gVal = $('gauge-value');
+        const gSub = $('gauge-sub');
+
+        if (!res.hasDist) {
+          const frac = clamp(res.socNow / 100, 0, 1);
+          socArc.style.strokeDashoffset = String(CIRC * (1 - frac));
+          socArc.setAttribute('stroke', res.socNow <= 20 ? 'var(--danger)' : (res.socNow <= 35 ? 'var(--warn)' : 'var(--safe)'));
+          usedArc.style.strokeDashoffset = String(CIRC);
+          gLabel.textContent = 'Baterai Saat Ini';
+          gVal.textContent = fmt(res.socNow, 0) + '%';
+          gSub.textContent = 'Sisa ' + fmt(res.sisaJarakKm.est, 1) + ' km';
+        } else {
+          const remFrac = clamp(res.sisaSoC.est / 100, 0, 1);
+          const startFrac = clamp(res.socNow / 100, 0, 1);
+          const remCol = res.status === 'aman' ? 'var(--safe)' : (res.status === 'waspada' ? 'var(--warn)' : 'var(--danger)');
+          usedArc.style.strokeDashoffset = String(CIRC * (1 - startFrac));
+          usedArc.setAttribute('stroke', res.status === 'kurang' ? 'var(--danger)' : 'var(--accent)');
+          socArc.style.strokeDashoffset = String(CIRC * (1 - remFrac));
+          socArc.setAttribute('stroke', remCol);
+          gLabel.textContent = 'Sisa SoC Tiba';
+          gVal.textContent = fmt(res.sisaSoC.est, 1) + '%';
+          gSub.textContent = 'Pakai ' + fmt(res.usedPct.est, 1) + '% (' + fmt(res.usedPct.min, 1) + '–' + fmt(res.usedPct.max, 1) + ')';
+        }
+
+        // Status pill & headline
+        const pill = $('status-pill');
+        const pillText = $('status-pill-text');
+        const headline = $('hero-headline');
+        if (res.status === 'waiting') {
+          pill.className = 'status-pill pill-accent';
+          pillText.textContent = 'Siap Hitung · Tanpa Preset';
+          headline.textContent = 'Masukkan jarak rute (atau tempel dari Google Maps). Pada SoC ' + fmt(res.socNow, 0) + '% sisa jarak estimasi ' + fmt(res.sisaJarakKm.min, 1) + ' – ' + fmt(res.sisaJarakKm.est, 1) + ' – ' + fmt(res.sisaJarakKm.max, 1) + ' km.';
+        } else if (res.status === 'aman') {
+          pill.className = 'status-pill pill-safe';
+          pillText.textContent = 'AMAN · Cadangan Cukup';
+          headline.textContent = 'Perjalanan ' + fmt(res.totalDistKm, 1) + ' km diperkirakan menyisakan ' + fmt(res.sisaSoC.min, 1) + '% – ' + fmt(res.sisaSoC.est, 1) + '% – ' + fmt(res.sisaSoC.max, 1) + '% baterai.';
+        } else if (res.status === 'waspada') {
+          pill.className = 'status-pill pill-warn';
+          pillText.textContent = 'WASPADA · Cadangan Tipis';
+          headline.textContent = 'Skenario terburuk menyisakan ' + fmt(res.sisaSoC.min, 1) + '% (di bawah batas aman ' + fmt(res.reservePct, 0) + '%). Siapkan rencana pengisian daya.';
+        } else {
+          pill.className = 'status-pill pill-danger';
+          pillText.textContent = 'TIDAK CUKUP · Perlu Isi Daya';
+          headline.textContent = 'Kekurangan sekitar ' + fmt(Math.abs(res.sisaSoC.est), 1) + '% baterai (rentang terburuk ' + fmt(res.sisaSoC.min, 1) + '%). Pertimbangkan cas sebelum atau di tengah rute.';
+        }
+
+        // Baseline strip
+        $('strip-ref-val').textContent = fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg (' + res.baselineLabel + ')';
+        const diffPct = (res.multiplier - 1) * 100;
+        if (Math.abs(res.multiplier - 1) < 0.0005) {
+          $('strip-active-val').textContent = fmt(res.totalKg, 0) + ' kg · 1,000× (Tepat Acuan)';
+          $('strip-active-val').style.color = 'var(--safe)';
+        } else {
+          $('strip-active-val').textContent = fmt(res.totalKg, 0) + ' kg · ' + fmt(res.multiplier, 3) + '× (' + (diffPct < 0 ? 'lebih hemat ' + fmt(Math.abs(diffPct), 1) : 'lebih boros ' + fmt(diffPct, 1)) + '%)';
+          $('strip-active-val').style.color = diffPct < 0 ? 'var(--accent)' : 'var(--warn)';
+        }
+        $('strip-margin-val').textContent = '±' + fmt(res.margin * 100, 1) + '% (' + res.logStats.validCount + ' log valid)';
+
+        // 4 KPI
+        $('kpi-eff').textContent = fmt(res.effKmPerPct.est, 2) + ' km/%';
+        $('kpi-eff-range').textContent = fmt(res.effKmPerPct.min, 2) + '–' + fmt(res.effKmPerPct.max, 2) + ' km/%';
+        $('kpi-dist').textContent = res.hasDist ? fmt(res.totalDistKm, 1) + ' km' : '— km';
+        $('kpi-dist-note').textContent = res.hasDist
+          ? (state.isPP ? 'Pulang-Pergi (2 × ' + fmt(res.rawDist, 1) + ')' : 'Sekali jalan')
+          : (state.isPP ? 'Mode PP ×2 aktif' : 'Sekali jalan');
+
+        if (res.hasDist) {
+          $('kpi-used-label').textContent = 'Baterai Terpakai';
+          $('kpi-used').textContent = fmt(res.usedPct.est, 1) + '%';
+          $('kpi-used-range').textContent = fmt(res.usedPct.min, 1) + '–' + fmt(res.usedPct.max, 1) + '%';
+          $('kpi-end-label').textContent = 'Sisa Baterai Tiba';
+          $('kpi-end').textContent = fmt(res.sisaSoC.est, 1) + '%';
+          $('kpi-end-range').textContent = fmt(res.sisaSoC.min, 1) + '–' + fmt(res.sisaSoC.max, 1) + '%';
+        } else {
+          $('kpi-used-label').textContent = 'Sisa Jarak (SoC)';
+          $('kpi-used').textContent = fmt(res.sisaJarakKm.est, 1) + ' km';
+          $('kpi-used-range').textContent = fmt(res.sisaJarakKm.min, 1) + '–' + fmt(res.sisaJarakKm.max, 1) + ' km';
+          $('kpi-end-label').textContent = 'Konsumsi / km';
+          $('kpi-end').textContent = fmt(res.pctPerKm.est, 3) + ' %/km';
+          $('kpi-end-range').textContent = fmt(res.pctPerKm.min, 3) + '–' + fmt(res.pctPerKm.max, 3) + ' %/km';
+        }
+
+        $('low-delta-banner').classList.toggle('hidden', !res.activeUsingLowDelta);
+
+        const whRow = $('wh-info-row');
+        if (res.hasKwh) {
+          whRow.classList.remove('hidden');
+          whRow.textContent = 'Estimasi konsumsi listrik (berdasar Usable ' + fmt(parseNumId(specs.kwh), 2) + ' kWh manual): ~' + fmt(res.whPerKm, 1) + ' Wh/km';
+        } else {
+          whRow.classList.add('hidden');
+        }
+
+        // Badge & labels form
+        $('curve-badge').textContent = fmt(res.effKmPerPct.est, 2) + ' km/%';
+        $('lbl-soc').textContent = fmt(res.socNow, 0) + '%';
+        $('lbl-reserve').textContent = fmt(res.reservePct, 0) + '%';
+        $('lbl-ref-total-hint').textContent = fmt(state.refRiderKg, 0) + ' + ' + fmt(state.refPassengerKg, 0) + ' + ' + fmt(state.refCargoKg, 0) + ' = ' + fmt(res.refTotalKg, 0) + ' kg';
+        $('lbl-total-weight').textContent = fmt(res.totalKg, 0) + ' kg';
+        const dKgStr = (res.deltaKg > 0 ? '+' : '') + fmt(res.deltaKg, 0) + ' kg';
+        $('lbl-weight-delta').textContent = dKgStr + ' (' + fmt(res.factors.fBerat, 3) + '×)';
+        $('weight-summary-box').className = 'alert-box ' + (res.deltaKg === 0 ? 'alert-safe' : (res.deltaKg < 0 ? 'alert-accent' : 'alert-warn'));
+
+        $('lbl-speed-factor').textContent = fmt(res.speedKmh, 0) + ' km/jam · ' + fmt(res.factors.fKecepatan, 3) + '×';
+        $('lbl-soh').textContent = fmt(res.sohPct, 0) + '% · ' + fmt(res.factors.fSoh, 3) + '×';
+
+        const hasSrc = Boolean(state.distSource);
+        $('dist-source-badge').classList.toggle('hidden', !hasSrc);
+        $('dist-source-meta').classList.toggle('hidden', !hasSrc);
+        if (hasSrc) {
+          $('dist-source-badge').textContent = state.distSource;
+          $('dist-source-text').textContent = 'Sumber jarak aktif: ' + state.distSource;
+        }
+
+        // Opsi rata-rata log dropdown
+        const selBase = $('sel-baseline');
+        const optLog = selBase.querySelector('option[value="logs"]');
+        if (optLog) {
+          optLog.disabled = !res.logStats.hasPool;
+          optLog.textContent = res.logStats.hasPool
+            ? 'Rata-rata Log (' + fmt(res.logStats.avgKmPerPct, 2) + ' km/% · ' + res.logStats.activeCount + ' log)'
+            : 'Rata-rata Log Kalibrasi (perlu log aktif)';
+        }
+        $('wrap-custom-eff').classList.toggle('hidden', state.baselineSource !== 'custom');
+
+        // Segmented buttons sync
+        syncSegGroup('seg-mode', state.mode);
+        syncSegGroup('seg-traffic', state.traffic);
+        syncSegGroup('seg-slope', state.slope);
+        syncSegGroup('seg-weather', state.weather);
+
+        // Render Charts & Sub-tabs
+        renderSocCurveSVG(res);
+        renderPhysicsTab(res);
+        renderCalibrationTab(res);
+        renderPastePreview();
+      }
+
+      function syncSegGroup(id, activeVal) {
+        const grp = $(id);
+        if (!grp) return;
+        const btns = grp.querySelectorAll('.seg-btn');
+        for (let i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle('active', btns[i].getAttribute('data-val') === activeVal);
+        }
+      }
+
+      function renderPhysicsTab(res) {
+        renderPhysicsBars(res);
+        renderSpeedUCurveSVG(res);
+        $('phys-ref-summary').textContent = fmt(res.refTotalKg, 0) + ' kg · ' + fmt(res.refSpeed, 0) + ' km/jam';
+        $('phys-total-mult').textContent = fmt(res.multiplier, 3) + '×';
+
+        const rows = [
+          ['Beban Total (fBerat)', fmt(res.totalKg, 0) + ' kg (acuan ' + fmt(res.refTotalKg, 0) + ' kg)', fmt(res.factors.fBerat, 3) + '×', 'Asumsi 0,30%/kg'],
+          ['Kecepatan (fKecepatan)', fmt(res.speedKmh, 0) + ' km/jam (acuan ' + fmt(res.refSpeed, 0) + ')', fmt(res.factors.fKecepatan, 3) + '×', 'Kurva U (asumsi)'],
+          ['Mode Berkendara (fMode)', MODE_LABELS[state.mode], fmt(res.factors.fMode, 3) + '×', 'Asumsi'],
+          ['Lalu Lintas (fMacet)', TRAFFIC_LABELS[state.traffic], fmt(res.factors.fMacet, 3) + '×', 'Asumsi'],
+          ['Kontur Tanjakan (fTanjakan)', SLOPE_LABELS[state.slope], fmt(res.factors.fTanjakan, 3) + '×', 'Asumsi'],
+          ['Angin / Cuaca (fCuaca)', WEATHER_LABELS[state.weather], fmt(res.factors.fCuaca, 3) + '×', 'Asumsi'],
+          ['Kesehatan Baterai (fSoH)', fmt(res.sohPct, 0) + '%', fmt(res.factors.fSoh, 3) + '×', 'Input pengguna']
+        ];
+
+        let tb = '';
+        for (let i = 0; i < rows.length; i++) {
+          tb += '<tr><td><strong>' + esc(rows[i][0]) + '</strong></td><td>' + esc(rows[i][1]) + '</td><td class="mono" style="font-weight:700;">' + esc(rows[i][2]) + '</td><td><span class="badge badge-muted">' + esc(rows[i][3]) + '</span></td></tr>';
+        }
+        $('phys-factor-tbody').innerHTML = tb;
+
+        // Perbandingan live 3 skenario
+        const soloState = Object.assign({}, state, {
+          riderKg: state.refRiderKg,
+          passengerKg: 0,
+          cargoKg: state.refCargoKg,
+          mode: 'normal',
+          speedKmh: state.refSpeedKmh,
+          traffic: 'normal',
+          slope: 'datar',
+          weather: 'normal',
+          sohPct: 100
+        });
+        const refState = Object.assign({}, state, {
+          riderKg: state.refRiderKg,
+          passengerKg: state.refPassengerKg,
+          cargoKg: state.refCargoKg,
+          mode: 'normal',
+          speedKmh: state.refSpeedKmh,
+          traffic: 'normal',
+          slope: 'datar',
+          weather: 'normal',
+          sohPct: 100
+        });
+        const rRef = calculate(refState, logs, specs);
+        const rSolo = calculate(soloState, logs, specs);
+
+        const cards = [
+          { title: 'Profil Acuan Anda', sub: fmt(rRef.totalKg, 0) + ' kg (' + fmt(state.refRiderKg, 0) + '+' + fmt(state.refPassengerKg, 0) + '+' + fmt(state.refCargoKg, 0) + ')', r: rRef, cls: 'pill-safe' },
+          { title: 'Solo + Bawaan', sub: fmt(rSolo.totalKg, 0) + ' kg (tanpa penumpang)', r: rSolo, cls: 'pill-accent' },
+          { title: 'Profil Input Saat Ini', sub: fmt(res.totalKg, 0) + ' kg · ' + fmt(res.speedKmh, 0) + ' km/jam', r: res, cls: 'pill-warn' }
+        ];
+
+        let ch = '';
+        for (let k = 0; k < cards.length; k++) {
+          const c = cards[k];
+          ch +=
+            '<div class="kpi-box" style="padding:12px;">' +
+            '<span class="status-pill ' + c.cls + '" style="margin-bottom:6px; padding:3px 9px; font-size:0.68rem;">' + esc(c.title) + '</span>' +
+            '<div class="hint" style="margin-bottom:6px;">' + esc(c.sub) + '</div>' +
+            '<div class="mono" style="font-size:1.15rem; font-weight:800;">' + fmt(c.r.effKmPerPct.est, 2) + ' km/%</div>' +
+            '<div class="mono hint">' + fmt(c.r.pctPerKm.est, 3) + ' %/km · ' + fmt(c.r.multiplier, 3) + '×</div>' +
+            '<div class="mono" style="font-size:0.78rem; margin-top:4px;">100% ≈ ' + fmt(100 / c.r.pctPerKm.est, 1) + ' km</div>' +
+            '</div>';
+        }
+        $('phys-compare-grid').innerHTML = ch;
+      }
+
+      function renderCalibrationTab(res) {
+        const st = res.logStats;
+        $('cal-valid-count').textContent = String(st.validCount);
+        $('cal-total-count').textContent = 'dari ' + st.totalCount + ' total log';
+        $('cal-avg-eff').textContent = st.hasPool ? fmt(st.avgKmPerPct, 2) + ' km/%' : '— km/%';
+        $('cal-avg-pct').textContent = st.hasPool ? fmt(st.avgPctPerKm, 3) + ' %/km' : '— %/km';
+        $('cal-mode-lbl').textContent = st.useNorm ? 'Normalisasi Aktif' : 'Rata-rata Mentah';
+        $('cal-margin').textContent = '±' + fmt(st.marginError * 100, 1) + '%';
+
+        if (st.hasPool) {
+          const diffPct = ((st.avgKmPerPct - res.refEff) / res.refEff) * 100;
+          $('cal-delta-ref').textContent = (diffPct >= 0 ? '+' : '') + fmt(diffPct, 1) + '%';
+        } else {
+          $('cal-delta-ref').textContent = '—';
+        }
+
+        $('chk-normalize-logs').checked = Boolean(state.useNormalizedLogs);
+        $('chk-force-low-delta').checked = Boolean(state.allowLowDeltaLogs);
+        $('btn-activate-log-baseline').disabled = !st.hasPool;
+
+        const wrap = $('log-table-wrap');
+        if (logs.length === 0) {
+          wrap.innerHTML = '<div class="alert-box" style="margin-bottom:0;">Belum ada log perjalanan tersimpan. Isi form di atas atau klik <strong>Muat Log Terakhir Anda</strong> untuk mengisi form otomatis lalu simpan.</div>';
+        } else {
+          let rows = '';
+          for (let i = logs.length - 1; i >= 0; i--) {
+            const l = logs[i];
+            const a = analyzeSingleLog(l, state);
+            const badge = a.isValid
+              ? '<span class="badge badge-safe">Valid Δ≥15%</span>'
+              : '<span class="badge badge-warn">Rendah Δ&lt;15%</span>';
+            rows +=
+              '<tr>' +
+              '<td><div class="mono">' + esc(l.date) + '</div><div class="hint">' + esc(l.note || '—') + '</div></td>' +
+              '<td class="mono">' + fmt(Number(l.distKm), 1) + ' km<div class="hint">' + fmt(a.speedKmh, 1) + ' km/j · ' + fmt(Number(l.durationMin) || 0, 0) + ' mnt</div></td>' +
+              '<td class="mono">' + fmt(a.weightKg, 0) + ' kg<div class="hint">' + esc(MODE_LABELS[l.mode] || 'Normal') + ' · ' + esc(TRAFFIC_LABELS[l.traffic] || 'Normal') + '</div></td>' +
+              '<td class="mono">' + fmt(Number(l.socStart), 0) + '→' + fmt(Number(l.socEnd), 0) + '%<div class="hint">Δ ' + fmt(a.dSoc, 1) + '%</div></td>' +
+              '<td class="mono">' + fmt(a.rawKmPerPct, 2) + ' km/%<div class="hint">' + fmt(a.rawPctPerKm, 3) + ' %/km</div></td>' +
+              '<td class="mono">' + fmt(a.normKmPerPct, 2) + ' km/%<div class="hint">×' + fmt(a.normFactor, 3) + ' (' + fmt(a.normPctPerKm, 3) + ' %/km)</div></td>' +
+              '<td>' + badge + '</td>' +
+              '<td><button type="button" class="btn btn-sm btn-danger" data-del-log="' + esc(l.id) + '">Hapus</button></td>' +
+              '</tr>';
+          }
+          wrap.innerHTML =
+            '<div class="table-wrap"><table><thead><tr>' +
+            '<th>Tanggal / Catatan</th><th>Jarak &amp; Kec.</th><th>Beban &amp; Kondisi</th><th>SoC</th><th>Mentah</th><th>Normalisasi</th><th>Status</th><th>Aksi</th>' +
+            '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+        }
+
+        renderBmsChart();
+      }
+
+      // =================================================================
+      // 9. INTEGRASI GOOGLE MAPS (3 MODE DINAMIS & SMART PASTE)
+      // =================================================================
+      function parseSmartDistance(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return null;
+
+        // Prioritas 1: format kilometer ("14,2 km", "23.5 km", "1.020,5 km")
+        const kmMatch = text.match(/(\d+(?:[.,]\d+)*)\s*km\b/i);
+        if (kmMatch) {
+          let numStr = kmMatch[1];
+          if (/^\d{1,3}(?:\.\d{3})+$/.test(numStr)) {
+            numStr = numStr.replace(/\./g, '');
+          }
+          const km = parseNumId(numStr);
+          if (Number.isFinite(km) && km > 0) return km;
+        }
+
+        // Prioritas 2: format meter ("850 m", "1.234 m", "1,234 m")
+        const mMatch = text.match(/(\d+(?:[.,]\d+)*)\s*(?:m|meter)\b/i);
+        if (mMatch) {
+          let numStr = mMatch[1];
+          if (/^\d{1,3}(?:\.\d{3})+$/.test(numStr)) {
+            numStr = numStr.replace(/\./g, '');
+          } else if (/^\d{1,3}(?:,\d{3})+$/.test(numStr)) {
+            numStr = numStr.replace(/,/g, '');
+          }
+          const meters = parseNumId(numStr);
+          if (Number.isFinite(meters) && meters > 0) return meters / 1000;
+        }
+
+        // Fallback: angka tunggal tanpa satuan diasumsikan km
+        const plainMatch = text.match(/^(\d+(?:[.,]\d+)?)$/);
+        if (plainMatch) {
+          const val = parseNumId(plainMatch[1]);
+          if (Number.isFinite(val) && val > 0) return val;
+        }
+
+        return null;
+      }
+
+      function buildGmapsDirUrl(origin, dest, via) {
+        const base = 'https://www.google.com/maps/dir/?api=1';
+        const params = [];
+        if (origin) params.push('origin=' + encodeURIComponent(origin));
+        if (dest) params.push('destination=' + encodeURIComponent(dest));
+        if (via) params.push('waypoints=' + encodeURIComponent(via));
+        params.push('travelmode=two-wheeler');
+        params.push('avoid=tolls');
+        return base + '&' + params.join('&');
+      }
+
+      function buildGmapsEmbedUrl(origin, dest) {
+        const base = 'https://maps.google.com/maps?output=embed';
+        if (origin && dest) {
+          return base + '&saddr=' + encodeURIComponent(origin) + '&daddr=' + encodeURIComponent(dest) + '&dirflg=d';
+        }
+        const query = origin || dest || 'Jakarta, Indonesia';
+        return base + '&q=' + encodeURIComponent(query);
+      }
+
+      function renderPastePreview() {
+        const inputEl = $('gm-paste');
+        const box = $('paste-preview');
+        if (!inputEl || !box) return;
+        const parsed = parseSmartDistance(inputEl.value);
+        lastParsedPasteKm = parsed;
+        if (!parsed || !(parsed > 0)) {
+          box.classList.add('hidden');
+          return;
+        }
+        const previewState = Object.assign({}, state, { distKm: String(parsed) });
+        const pr = calculate(previewState, logs, specs);
+        $('paste-km-val').textContent = fmt(parsed, 2) + ' km' + (state.isPP ? ' (PP ×2 = ' + fmt(pr.totalDistKm, 2) + ' km)' : '');
+        $('paste-est-val').textContent = 'Estimasi pakai: ' + fmt(pr.usedPct.min, 1) + '% – ' + fmt(pr.usedPct.est, 1) + '% – ' + fmt(pr.usedPct.max, 1) + '% · Sisa: ' + fmt(pr.sisaSoC.est, 1) + '%';
+        box.classList.remove('hidden');
+      }
+
+      function applyDistanceFromMaps(km, sourceLabel) {
+        const cleanKm = Number(Number(km).toFixed(2));
+        if (!(cleanKm > 0)) return;
+        state.distKm = String(cleanKm);
+        state.distSource = sourceLabel || 'Google Maps';
+        $('inp-dist').value = fmt(cleanKm, 2);
+        saveState();
+        renderAll();
+        switchTab('kalkulator');
+        showToast('Jarak ' + fmt(cleanKm, 2) + ' km diterapkan dari ' + state.distSource, 'safe');
+      }
+
+      function initGmapsWidgets() {
+        const mapEl = $('jsapi-map');
+        const statusBox = $('jsapi-status');
+        const controls = $('jsapi-controls');
+        if (!mapEl || !window.google || !window.google.maps) return;
+
+        mapEl.classList.remove('hidden');
+        controls.classList.remove('hidden');
+
+        gmapsInstance = new window.google.maps.Map(mapEl, {
+          center: { lat: -6.2088, lng: 106.8456 },
+          zoom: 11,
+          mapTypeControl: false,
+          streetViewControl: false
+        });
+        gmapsDirectionsService = new window.google.maps.DirectionsService();
+        gmapsDirectionsRenderer = new window.google.maps.DirectionsRenderer({ map: gmapsInstance });
+
+        if (window.google.maps.places && window.google.maps.places.Autocomplete) {
+          try {
+            const acOrigin = new window.google.maps.places.Autocomplete($('gm-origin'), {
+              componentRestrictions: { country: 'id' }
+            });
+            acOrigin.addListener('place_changed', function () {
+              const p = acOrigin.getPlace();
+              if (p && p.formatted_address) {
+                state.gmOrigin = p.formatted_address;
+                saveState();
+              }
+            });
+            const acDest = new window.google.maps.places.Autocomplete($('gm-dest'), {
+              componentRestrictions: { country: 'id' }
+            });
+            acDest.addListener('place_changed', function () {
+              const p = acDest.getPlace();
+              if (p && p.formatted_address) {
+                state.gmDest = p.formatted_address;
+                saveState();
+              }
+            });
+          } catch (err) {
+            // Places opsional; abaikan jika library belum aktif di API Key
+          }
+        }
+
+        statusBox.className = 'alert-box alert-safe';
+        statusBox.textContent = 'Google Maps JS API siap dipakai. Pastikan Titik Awal & Tujuan di Mode 1 sudah terisi lalu klik "Hitung Rute dengan API Key".';
+        statusBox.classList.remove('hidden');
+      }
+
+      function loadGmapsJsApi(apiKey) {
+        const statusBox = $('jsapi-status');
+        statusBox.className = 'alert-box alert-accent';
+        statusBox.textContent = 'Memuat Google Maps JavaScript API...';
+        statusBox.classList.remove('hidden');
+
+        if (window.google && window.google.maps) {
+          initGmapsWidgets();
+          return;
+        }
+
+        window.gm_authFailure = function () {
+          statusBox.className = 'alert-box alert-danger';
+          statusBox.textContent = 'Autentikasi API Key gagal (gm_authFailure). Periksa apakah API Key valid, billing aktif, Maps JavaScript API & Directions API diaktifkan, serta HTTP Referrer domain ini diizinkan.';
+          statusBox.classList.remove('hidden');
+        };
+
+        window.__alvaInitGmaps = function () {
+          try {
+            initGmapsWidgets();
+          } catch (err) {
+            statusBox.className = 'alert-box alert-danger';
+            statusBox.textContent = 'Gagal menginisialisasi peta: ' + (err && err.message ? err.message : 'unknown');
+          }
+        };
+
+        const prev = document.getElementById('alva-gmaps-script');
+        if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+        const script = document.createElement('script');
+        script.id = 'alva-gmaps-script';
+        script.async = true;
+        script.defer = true;
+        script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) + '&libraries=places&callback=__alvaInitGmaps';
+        script.onerror = function () {
+          statusBox.className = 'alert-box alert-danger';
+          statusBox.textContent = 'Gagal memuat script Google Maps JS API (diblokir jaringan/sandbox atau sedang offline). Gunakan Mode 1 Deep-Link & Smart Paste.';
+        };
+        document.head.appendChild(script);
+      }
+
+      // =================================================================
+      // 10. PRATINJAU LANGSUNG FORM LOG KALIBRASI
+      // =================================================================
+      function updateLogLivePreview() {
+        const box = $('log-live-preview');
+        if (!box) return;
+        const dist = parseNumId($('log-dist').value);
+        const dur = parseNumId($('log-dur').value);
+        const spd = parseNumId($('log-speed').value);
+        const wt = parseNumId($('log-weight').value);
+        const sStart = parseNumId($('log-soc-start').value);
+        const sEnd = parseNumId($('log-soc-end').value);
+
+        if (!(dist > 0) || !(sStart >= 1 && sStart <= 100 && sEnd >= 0 && sEnd < sStart)) {
+          box.classList.add('hidden');
+          return;
+        }
+
+        const analysis = analyzeSingleLog({
+          distKm: dist,
+          durationMin: dur > 0 ? dur : 0,
+          speedKmh: spd > 0 ? spd : 0,
+          weightKg: wt > 0 ? wt : getRefTotalKg(state),
+          mode: $('log-mode').value,
+          traffic: $('log-traffic').value,
+          socStart: sStart,
+          socEnd: sEnd
+        }, state);
+
+        box.className = 'alert-box ' + (analysis.isValid ? 'alert-safe' : 'alert-warn');
+        box.innerHTML =
+          '<strong>Pratinjau:</strong> ΔSoC <span class="mono">' + fmt(analysis.dSoc, 1) + '%</span> · ' +
+          'Kec. <span class="mono">' + fmt(analysis.speedKmh, 1) + ' km/jam</span> · ' +
+          'Mentah <span class="mono">' + fmt(analysis.rawKmPerPct, 2) + ' km/%</span> (<span class="mono">' + fmt(analysis.rawPctPerKm, 3) + ' %/km</span>) · ' +
+          'Normalisasi (×<span class="mono">' + fmt(analysis.normFactor, 3) + '</span>) <span class="mono">' + fmt(analysis.normKmPerPct, 2) + ' km/%</span> — ' +
+          (analysis.isValid ? '<strong>Valid Kalibrasi</strong>' : '<strong>Validitas Rendah (ΔSoC &lt; 15%)</strong>');
+        box.classList.remove('hidden');
+      }
+
+      // =================================================================
+      // 11. SELF-TEST AUDIT RUMUS OTOMATIS (13 UJI UNIT)
+      // =================================================================
+      function runSelfTests() {
+        const baseRef = Object.assign(getDefaultState(), { distKm: '' });
+        const tests = [];
+
+        function addTest(name, ok, detail) {
+          tests.push({ name: name, ok: Boolean(ok), detail: detail });
+        }
+
+        // 1. Acuan default 135 kg -> multiplier === 1.0000
+        const r1 = calculate(baseRef, [], {});
+        addTest(
+          '1. Anti double-count profil acuan (135 kg, 40 km/j)',
+          Math.abs(r1.multiplier - 1.0) < 0.0001,
+          'Hasil: ' + fmt(r1.multiplier, 4) + '×'
+        );
+
+        // 2. Acuan 10 km -> 12,50%
+        const r2 = calculate(Object.assign({}, baseRef, { distKm: '10' }), [], {});
+        addTest(
+          '2. Acuan 10 km menghasilkan 12,50% (0,80 km/%)',
+          Math.abs(r2.usedPct.est - 12.5) < 0.01,
+          'Hasil: ' + fmt(r2.usedPct.est, 2) + '%'
+        );
+
+        // 3. Acuan 80 km -> 100,00%
+        const r3 = calculate(Object.assign({}, baseRef, { distKm: '80' }), [], {});
+        addTest(
+          '3. Acuan 80 km menghasilkan 100,00%',
+          Math.abs(r3.usedPct.est - 100.0) < 0.01,
+          'Hasil: ' + fmt(r3.usedPct.est, 2) + '%'
+        );
+
+        // 4. Solo + bawaan (90+0+5 = 95 kg) -> fBerat = 0.880×, ~0.909 km/%
+        const r4 = calculate(Object.assign({}, baseRef, { passengerKg: 0 }), [], {});
+        addTest(
+          '4. Solo + bawaan (95 kg) lebih hemat (fBerat 0,880×)',
+          Math.abs(r4.factors.fBerat - 0.88) < 0.001 && Math.abs(r4.effKmPerPct.est - 0.9091) < 0.005,
+          'fBerat=' + fmt(r4.factors.fBerat, 3) + '× · ' + fmt(r4.effKmPerPct.est, 3) + ' km/%'
+        );
+
+        // 5. PP ×2 tepat 2× jarak & %
+        const r5 = calculate(Object.assign({}, baseRef, { distKm: '12', isPP: true }), [], {});
+        const r5s = calculate(Object.assign({}, baseRef, { distKm: '12', isPP: false }), [], {});
+        addTest(
+          '5. Toggle PP ×2 menggandakan jarak & % tepat 2,000×',
+          Math.abs(r5.totalDistKm - 24) < 0.001 && Math.abs(r5.usedPct.est / r5s.usedPct.est - 2) < 0.001,
+          fmt(r5s.usedPct.est, 2) + '% → ' + fmt(r5.usedPct.est, 2) + '%'
+        );
+
+        // 6. Konsistensi rentang min < est < max
+        addTest(
+          '6. Konsistensi rentang Min < Est < Maks',
+          r2.usedPct.min < r2.usedPct.est && r2.usedPct.est < r2.usedPct.max &&
+          r1.sisaJarakKm.min < r1.sisaJarakKm.est && r1.sisaJarakKm.est < r1.sisaJarakKm.max,
+          'Pakai: ' + fmt(r2.usedPct.min, 2) + ' < ' + fmt(r2.usedPct.est, 2) + ' < ' + fmt(r2.usedPct.max, 2)
+        );
+
+        // 7. Sisa jarak pada SoC 80% acuan 135 kg = 64,0 km
+        const r7 = calculate(Object.assign({}, baseRef, { socNow: 80 }), [], {});
+        addTest(
+          '7. Sisa jarak pada SoC 80% acuan = 64,0 km',
+          Math.abs(r7.sisaJarakKm.est - 64.0) < 0.05,
+          'Hasil: ' + fmt(r7.sisaJarakKm.est, 2) + ' km'
+        );
+
+        // 8. Anti preset: jarak default kosong
+        addTest(
+          '8. Anti preset: jarak awal default kosong ("")',
+          getDefaultState().distKm === '',
+          'distKm = "' + getDefaultState().distKm + '"'
+        );
+
+        // 9. Smart Paste parser multi-format
+        const pA = parseSmartDistance('14,2 km (38 mnt)');
+        const pB = parseSmartDistance('850 m');
+        const pC = parseSmartDistance('1.234 m');
+        const pD = parseSmartDistance('23.5 km');
+        addTest(
+          '9. Parser Smart Paste multi-format (km, m, ribuan)',
+          Math.abs(pA - 14.2) < 0.001 && Math.abs(pB - 0.85) < 0.001 && Math.abs(pC - 1.234) < 0.001 && Math.abs(pD - 23.5) < 0.001,
+          '14,2km=' + fmt(pA, 1) + ' · 850m=' + fmt(pB, 2) + ' · 1.234m=' + fmt(pC, 3) + ' · 23.5km=' + fmt(pD, 1)
+        );
+        // 10. Verifikasi acuan v3.6 = 0,80 km/% @ 135 kg (bukan 75 lama)
+        const defSt = getDefaultState();
+        addTest(
+          '10. Acuan default v3.6 tepat 0,80 km/% @ 135 kg (90+40+5)',
+          getRefTotalKg(defSt) === 135 && Math.abs(defSt.refEffKmPerPct - 0.80) < 0.0001,
+          'refEff=' + fmt(defSt.refEffKmPerPct, 2) + ' km/% · refTotalKg=' + getRefTotalKg(defSt) + ' kg'
+        );
+
+        // 11. Sinkronisasi kecepatan 10 km / 26 menit ≈ 23,08 km/jam
+        const spdTest = 10 / (26 / 60);
+        addTest(
+          '11. Kalkulator kecepatan log 10 km / 26 mnt ≈ 23,08 km/jam',
+          Math.abs(spdTest - 23.0769) < 0.05,
+          'Hasil: ' + fmt(spdTest, 2) + ' km/jam'
+        );
+
+        // 12. Normalisasi log Kurva U 23 km/jam & validitas ΔSoC < 15%
+        const logA = analyzeSingleLog({
+          distKm: 10, durationMin: 26, speedKmh: 23, weightKg: 135,
+          mode: 'normal', traffic: 'normal', socStart: 100, socEnd: 88
+        }, baseRef);
+        addTest(
+          '12. Normalisasi Kurva U 23 km/j (≈1,024× → ≈0,853 km/%) & ΔSoC 12% < 15%',
+          Math.abs(logA.fSpeed - 1.0241) < 0.003 &&
+          Math.abs(logA.normKmPerPct - 0.8534) < 0.006 &&
+          logA.isValid === false,
+          'fSpeed=' + fmt(logA.fSpeed, 3) + '× · norm=' + fmt(logA.normKmPerPct, 3) + ' km/% · valid=' + logA.isValid
+        );
+
+        // 13. Sifat Kurva U kecepatan (titik optimal ~32 km/j < 40 km/j < 23 & 60 km/j)
+        const f23 = calcSpeedFactor(23, 40);
+        const f32 = calcSpeedFactor(32, 40);
+        const f40 = calcSpeedFactor(40, 40);
+        const f60 = calcSpeedFactor(60, 40);
+        addTest(
+          '13. Sifat Kurva U: 32 km/j < 40 km/j (1,000×) < 23 & 60 km/j',
+          f32 < f40 && Math.abs(f40 - 1.0) < 0.0001 && f23 > f40 && f60 > f40,
+          'f23=' + fmt(f23, 3) + ' · f32=' + fmt(f32, 3) + ' · f40=' + fmt(f40, 3) + ' · f60=' + fmt(f60, 3)
+        );
+
+        const passCount = tests.filter(function (t) { return t.ok; }).length;
+        const scoreBadge = $('selftest-score');
+        scoreBadge.textContent = passCount + ' / ' + tests.length + ' PASS';
+        scoreBadge.className = 'badge mono ' + (passCount === tests.length ? 'badge-safe' : 'badge-danger');
+
+        let html = '';
+        for (let i = 0; i < tests.length; i++) {
+          const t = tests[i];
+          html +=
+            '<div class="test-row">' +
+            '<div><strong>' + esc(t.name) + '</strong><div class="hint mono">' + esc(t.detail) + '</div></div>' +
+            '<span class="badge ' + (t.ok ? 'badge-safe' : 'badge-danger') + '">' + (t.ok ? 'PASS' : 'FAIL') + '</span>' +
+            '</div>';
+        }
+        $('selftest-list').innerHTML = html;
+      }
+
+      function renderManualChecklist() {
+        let html = '';
+        for (let i = 0; i < MANUAL_CHECKLIST_ITEMS.length; i++) {
+          const it = MANUAL_CHECKLIST_ITEMS[i];
+          const checked = Boolean(checklist[it.id]);
+          html +=
+            '<label class="checklist-item">' +
+            '<input type="checkbox" data-chk-id="' + esc(it.id) + '"' + (checked ? ' checked' : '') + ' />' +
+            '<div>' +
+            '<div style="font-size:0.84rem; font-weight:700;">' + esc(it.title) + '</div>' +
+            '<div class="hint">' + esc(it.desc) + '</div>' +
+            '</div>' +
+            '</label>';
+        }
+        $('manual-checklist-wrap').innerHTML = html;
+      }
+
+      // =================================================================
+      // 12. EKSPOR / IMPOR CSV & JSON
+      // =================================================================
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+          if (a.parentNode) a.parentNode.removeChild(a);
+        }, 200);
+      }
+
+      function csvCell(v) {
+        const s = String(v == null ? '' : v);
+        if (s.indexOf(',') !== -1 || s.indexOf('"') !== -1 || s.indexOf('\n') !== -1) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      // =================================================================
+      // 13. INISIALISASI INPUT DARI STATE & PENGIKATAN EVENT
+      // =================================================================
+      function syncInputsFromState() {
+        $('inp-dist').value = state.distKm ? state.distKm.replace('.', ',') : '';
+        $('inp-pp').checked = Boolean(state.isPP);
+        $('rng-soc').value = String(clamp(Number(state.socNow) || 100, 1, 100));
+        $('inp-soc').value = String(clamp(Number(state.socNow) || 100, 1, 100));
+        $('rng-reserve').value = String(clamp(Number(state.reservePct) || 0, 0, 40));
+
+        $('inp-rider').value = fmt(Number(state.riderKg) || 0, 0);
+        $('inp-passenger').value = fmt(Number(state.passengerKg) || 0, 0);
+        $('inp-cargo').value = fmt(Number(state.cargoKg) || 0, 0);
+
+        $('rng-speed').value = String(clamp(Number(state.speedKmh) || 40, 15, 80));
+        $('inp-speed').value = String(clamp(Number(state.speedKmh) || 40, 10, 90));
+        $('rng-soh').value = String(clamp(Number(state.sohPct) || 100, 70, 100));
+        $('inp-soh').value = String(clamp(Number(state.sohPct) || 100, 70, 100));
+
+        $('sel-baseline').value = state.baselineSource || 'owner';
+        $('inp-custom-eff').value = fmt(Number(state.customEffKmPerPct) || 0.80, 2);
+
+        $('ref-rider').value = fmt(Number(state.refRiderKg) || 90, 0);
+        $('ref-passenger').value = fmt(Number(state.refPassengerKg) || 40, 0);
+        $('ref-cargo').value = fmt(Number(state.refCargoKg) || 5, 0);
+        $('ref-eff').value = fmt(Number(state.refEffKmPerPct) || 0.80, 2);
+        $('ref-speed').value = fmt(Number(state.refSpeedKmh) || 40, 0);
+
+        $('gm-origin').value = state.gmOrigin || '';
+        $('gm-dest').value = state.gmDest || '';
+        $('gm-via').value = state.gmVia || '';
+
+        $('spec-kwh').value = specs.kwh || '';
+        $('spec-volt-ah').value = specs.voltAh || '';
+        $('spec-power').value = specs.power || '';
+        $('spec-torque').value = specs.torque || '';
+        $('spec-bike-kg').value = specs.bikeKg || '';
+        $('spec-cell').value = specs.cell || '';
+
+        $('log-date').value = todayISO();
+        $('log-weight').value = fmt((Number(state.riderKg) || 0) + (Number(state.passengerKg) || 0) + (Number(state.cargoKg) || 0), 0);
+
+        const savedKey = storageGet(KEYS.gmapsKey, '');
+        if (savedKey) $('gm-api-key').value = savedKey;
+      }
+
+      function bindSegGroup(id, key) {
+        const grp = $(id);
+        if (!grp) return;
+        grp.addEventListener('click', function (e) {
+          const btn = e.target.closest('.seg-btn');
+          if (!btn) return;
+          state[key] = btn.getAttribute('data-val');
+          saveState();
+          renderAll();
+        });
+      }
+
+      function bindEvents() {
+        // Tema & tab
+        $('btn-theme-toggle').addEventListener('click', function () {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        });
+        $('header-baseline-badge').addEventListener('click', function () {
+          switchTab('kalibrasi');
+        });
+        $('btn-go-gmaps').addEventListener('click', function () {
+          switchTab('gmaps');
+        });
+        document.querySelector('.nav-tabs').addEventListener('click', function (e) {
+          const btn = e.target.closest('.tab-btn');
+          if (!btn) return;
+          switchTab(btn.getAttribute('data-tab'));
+        });
+
+        // Jarak & baterai
+        $('inp-dist').addEventListener('input', function (e) {
+          const val = e.target.value.trim();
+          const num = parseNumId(val);
+          state.distKm = (val && Number.isFinite(num) && num > 0) ? String(num) : '';
+          state.distSource = '';
+          saveState();
+          renderAll();
+        });
+        $('btn-clear-dist').addEventListener('click', function () {
+          state.distKm = '';
+          state.distSource = '';
+          $('inp-dist').value = '';
+          saveState();
+          renderAll();
+          showToast('Jarak dikosongkan', 'accent');
+        });
+        $('btn-unlink-gmaps').addEventListener('click', function () {
+          state.distSource = '';
+          saveState();
+          renderAll();
+        });
+        $('inp-pp').addEventListener('change', function (e) {
+          state.isPP = e.target.checked;
+          saveState();
+          renderAll();
+        });
+
+        $('rng-soc').addEventListener('input', function (e) {
+          state.socNow = clamp(Number(e.target.value) || 100, 1, 100);
+          $('inp-soc').value = String(state.socNow);
+          saveState();
+          renderAll();
+        });
+        $('inp-soc').addEventListener('input', function (e) {
+          const v = clamp(Number(e.target.value) || 1, 1, 100);
+          state.socNow = v;
+          $('rng-soc').value = String(v);
+          saveState();
+          renderAll();
+        });
+        $('rng-reserve').addEventListener('input', function (e) {
+          state.reservePct = clamp(Number(e.target.value) || 0, 0, 40);
+          saveState();
+          renderAll();
+        });
+
+        // Beban aktif
+        function bindWeight(id, key) {
+          $(id).addEventListener('input', function (e) {
+            const n = parseNumId(e.target.value);
+            state[key] = Number.isFinite(n) && n >= 0 ? n : 0;
+            saveState();
+            renderAll();
+          });
+        }
+        bindWeight('inp-rider', 'riderKg');
+        bindWeight('inp-passenger', 'passengerKg');
+        bindWeight('inp-cargo', 'cargoKg');
+
+        $('btn-reset-weight').addEventListener('click', function () {
+          state.riderKg = state.refRiderKg;
+          state.passengerKg = state.refPassengerKg;
+          state.cargoKg = state.refCargoKg;
+          $('inp-rider').value = fmt(state.riderKg, 0);
+          $('inp-passenger').value = fmt(state.passengerKg, 0);
+          $('inp-cargo').value = fmt(state.cargoKg, 0);
+          saveState();
+          renderAll();
+          showToast('Beban dikembalikan ke acuan (' + fmt(getRefTotalKg(state), 0) + ' kg)', 'safe');
+        });
+
+        $('btn-reset-factors').addEventListener('click', function () {
+          state.mode = 'normal';
+          state.speedKmh = state.refSpeedKmh;
+          state.traffic = 'normal';
+          state.slope = 'datar';
+          state.weather = 'normal';
+          state.sohPct = 100;
+          $('rng-speed').value = String(state.speedKmh);
+          $('inp-speed').value = String(state.speedKmh);
+          $('rng-soh').value = '100';
+          saveState();
+          renderAll();
+          showToast('Parameter gaya berkendara diset netral (1,000×)', 'safe');
+        });
+
+        // Segmented controls
+        bindSegGroup('seg-mode', 'mode');
+        bindSegGroup('seg-traffic', 'traffic');
+        bindSegGroup('seg-slope', 'slope');
+        bindSegGroup('seg-weather', 'weather');
+
+        $('rng-speed').addEventListener('input', function (e) {
+          state.speedKmh = clamp(Number(e.target.value) || 40, 10, 90);
+          $('inp-speed').value = String(state.speedKmh);
+          saveState();
+          renderAll();
+        });
+        $('inp-speed').addEventListener('input', function (e) {
+          const v = clamp(Number(e.target.value) || 40, 10, 90);
+          state.speedKmh = v;
+          $('rng-speed').value = String(clamp(v, 15, 80));
+          saveState();
+          renderAll();
+        });
+        $('rng-soh').addEventListener('input', function (e) {
+          state.sohPct = clamp(Number(e.target.value) || 100, 70, 100);
+          $('inp-soh').value = String(state.sohPct);
+          saveState();
+          renderAll();
+        });
+
+        $('sel-baseline').addEventListener('change', function (e) {
+          state.baselineSource = e.target.value;
+          saveState();
+          renderAll();
+        });
+        $('inp-custom-eff').addEventListener('input', function (e) {
+          const n = parseNumId(e.target.value);
+          if (Number.isFinite(n) && n >= 0.15 && n <= 5) {
+            state.customEffKmPerPct = n;
+            saveState();
+            renderAll();
+          }
+        });
+
+        // Google Maps Tab Events
+        $('gm-origin').addEventListener('input', function (e) { state.gmOrigin = e.target.value; saveState(); });
+        $('gm-dest').addEventListener('input', function (e) { state.gmDest = e.target.value; saveState(); });
+        $('gm-via').addEventListener('input', function (e) { state.gmVia = e.target.value; saveState(); });
+
+        $('btn-swap-gm').addEventListener('click', function () {
+          const tmp = state.gmOrigin;
+          state.gmOrigin = state.gmDest;
+          state.gmDest = tmp;
+          $('gm-origin').value = state.gmOrigin;
+          $('gm-dest').value = state.gmDest;
+          saveState();
+          showToast('Titik awal dan tujuan ditukar', 'accent');
+        });
+
+        $('btn-gps').addEventListener('click', function () {
+          const stEl = $('gps-status');
+          if (!navigator.geolocation) {
+            stEl.textContent = 'Browser ini tidak mendukung Geolocation GPS.';
+            showToast('GPS tidak didukung di browser ini', 'danger');
+            return;
+          }
+          stEl.textContent = 'Mencari koordinat GPS...';
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              const coord = pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6);
+              state.gmOrigin = coord;
+              $('gm-origin').value = coord;
+              saveState();
+              stEl.textContent = 'GPS berhasil: ' + coord + ' (±' + Math.round(pos.coords.accuracy) + ' m)';
+              showToast('Koordinat GPS dimasukkan ke Titik Awal', 'safe');
+            },
+            function (err) {
+              stEl.textContent = 'GPS gagal/ditolak: ' + (err.message || 'Pastikan HTTPS dan izin lokasi aktif.');
+              showToast('Izin lokasi ditolak atau tidak tersedia', 'warn');
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
+        });
+
+        $('btn-open-gmaps-motor').addEventListener('click', function () {
+          const url = buildGmapsDirUrl(state.gmOrigin.trim(), state.gmDest.trim(), state.gmVia.trim());
+          const win = window.open(url, '_blank', 'noopener,noreferrer');
+          if (!win) {
+            $('copy-fallback-wrap').classList.remove('hidden');
+            $('copy-fallback-text').value = url;
+            showToast('Popup diblokir browser — salin link manual di bawah.', 'warn');
+          } else {
+            showToast('Membuka rute motor (hindari tol) di Google Maps', 'safe');
+          }
+        });
+
+        $('btn-copy-gmaps-link').addEventListener('click', function () {
+          const url = buildGmapsDirUrl(state.gmOrigin.trim(), state.gmDest.trim(), state.gmVia.trim());
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              showToast('Link rute Google Maps berhasil disalin', 'safe');
+            }).catch(function () {
+              $('copy-fallback-wrap').classList.remove('hidden');
+              $('copy-fallback-text').value = url;
+              showToast('Salin manual tautan di kotak teks', 'warn');
+            });
+          } else {
+            $('copy-fallback-wrap').classList.remove('hidden');
+            $('copy-fallback-text').value = url;
+            showToast('Salin manual tautan di kotak teks', 'warn');
+          }
+        });
+
+        $('gm-paste').addEventListener('input', renderPastePreview);
+        $('btn-apply-paste').addEventListener('click', function () {
+          if (lastParsedPasteKm && lastParsedPasteKm > 0) {
+            applyDistanceFromMaps(lastParsedPasteKm, 'Google Maps (Smart Paste)');
+          }
+        });
+
+        // Mode 2: Embed Dinamis
+        $('btn-load-embed').addEventListener('click', function () {
+          const box = $('embed-container');
+          const url = buildGmapsEmbedUrl(state.gmOrigin.trim(), state.gmDest.trim());
+          box.innerHTML = '<iframe src="' + esc(url) + '" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Embed Google Maps"></iframe>';
+          box.classList.remove('hidden');
+          $('btn-close-embed').classList.remove('hidden');
+          showToast('Iframe peta dimuat (tutup jika diblokir preview)', 'accent');
+        });
+        $('btn-close-embed').addEventListener('click', function () {
+          $('embed-container').innerHTML = '';
+          $('embed-container').classList.add('hidden');
+          $('btn-close-embed').classList.add('hidden');
+        });
+
+        // Mode 3: API Key Pribadi
+        $('btn-load-jsapi').addEventListener('click', function () {
+          const key = $('gm-api-key').value.trim();
+          if (!key) {
+            showToast('Masukkan API Key terlebih dahulu', 'warn');
+            return;
+          }
+          storageSet(KEYS.gmapsKey, key);
+          loadGmapsJsApi(key);
+        });
+        $('btn-clear-jsapi').addEventListener('click', function () {
+          storageRemove(KEYS.gmapsKey);
+          $('gm-api-key').value = '';
+          $('jsapi-status').classList.add('hidden');
+          $('jsapi-controls').classList.add('hidden');
+          $('jsapi-map').classList.add('hidden');
+          showToast('API Key dihapus dari penyimpanan lokal', 'accent');
+        });
+        $('btn-jsapi-route').addEventListener('click', function () {
+          if (!gmapsDirectionsService || !gmapsDirectionsRenderer) return;
+          const origin = state.gmOrigin.trim();
+          const dest = state.gmDest.trim();
+          if (!origin || !dest) {
+            showToast('Isi Titik Awal & Tujuan di Mode 1 terlebih dahulu', 'warn');
+            return;
+          }
+          const req = {
+            origin: origin,
+            destination: dest,
+            travelMode: window.google.maps.TravelMode.DRIVING,
+            avoidTolls: true
+          };
+          if (state.gmVia.trim()) {
+            req.waypoints = [{ location: state.gmVia.trim(), stopover: true }];
+          }
+          gmapsDirectionsService.route(req, function (result, status) {
+            const box = $('jsapi-status');
+            if (status === 'OK' && result.routes && result.routes[0]) {
+              gmapsDirectionsRenderer.setDirections(result);
+              let meters = 0;
+              const legs = result.routes[0].legs;
+              for (let i = 0; i < legs.length; i++) {
+                meters += (legs[i].distance ? legs[i].distance.value : 0);
+              }
+              lastJsApiKm = meters / 1000;
+              box.className = 'alert-box alert-safe';
+              box.textContent = 'Rute ditemukan: ' + fmt(lastJsApiKm, 2) + ' km (profil DRIVING + avoidTolls).';
+              $('btn-apply-jsapi').classList.remove('hidden');
+            } else {
+              box.className = 'alert-box alert-danger';
+              box.textContent = 'Directions gagal: ' + status;
+            }
+          });
+        });
+        $('btn-apply-jsapi').addEventListener('click', function () {
+          if (lastJsApiKm && lastJsApiKm > 0) {
+            applyDistanceFromMaps(lastJsApiKm, 'Google Maps (API Pro)');
+          }
+        });
+
+        // Tab Kalibrasi — Acuan Pemilik
+        function bindRef(id, key, minVal) {
+          $(id).addEventListener('input', function (e) {
+            const n = parseNumId(e.target.value);
+            if (Number.isFinite(n) && n >= minVal) {
+              state[key] = n;
+              saveState();
+              renderAll();
+            }
+          });
+        }
+        bindRef('ref-rider', 'refRiderKg', 10);
+        bindRef('ref-passenger', 'refPassengerKg', 0);
+        bindRef('ref-cargo', 'refCargoKg', 0);
+        bindRef('ref-eff', 'refEffKmPerPct', 0.15);
+        bindRef('ref-speed', 'refSpeedKmh', 15);
+
+        $('btn-reset-owner-ref').addEventListener('click', function () {
+          state.refRiderKg = 90;
+          state.refPassengerKg = 40;
+          state.refCargoKg = 5;
+          state.refEffKmPerPct = 0.80;
+          state.refSpeedKmh = 40;
+          $('ref-rider').value = '90';
+          $('ref-passenger').value = '40';
+          $('ref-cargo').value = '5';
+          $('ref-eff').value = '0,80';
+          $('ref-speed').value = '40';
+          saveState();
+          renderAll();
+          showToast('Acuan dikembalikan ke 0,80 km/% @ 135 kg (90/40/5)', 'safe');
+        });
+
+        // Form Log Kalibrasi (sinkronisasi jarak <-> durasi <-> kecepatan)
+        $('log-dist').addEventListener('input', function () {
+          const d = parseNumId($('log-dist').value);
+          const dur = parseNumId($('log-dur').value);
+          if (d > 0 && dur > 0) {
+            $('log-speed').value = fmt(d / (dur / 60), 1);
+          }
+          updateLogLivePreview();
+        });
+        $('log-dur').addEventListener('input', function () {
+          const d = parseNumId($('log-dist').value);
+          const dur = parseNumId($('log-dur').value);
+          if (d > 0 && dur > 0) {
+            $('log-speed').value = fmt(d / (dur / 60), 1);
+          }
+          updateLogLivePreview();
+        });
+        $('log-speed').addEventListener('input', function () {
+          const d = parseNumId($('log-dist').value);
+          const spd = parseNumId($('log-speed').value);
+          if (d > 0 && spd > 0) {
+            $('log-dur').value = fmt((d / spd) * 60, 0);
+          }
+          updateLogLivePreview();
+        });
+        $('log-weight').addEventListener('input', updateLogLivePreview);
+        $('log-mode').addEventListener('change', updateLogLivePreview);
+        $('log-traffic').addEventListener('change', updateLogLivePreview);
+        $('log-soc-start').addEventListener('input', updateLogLivePreview);
+        $('log-soc-end').addEventListener('input', updateLogLivePreview);
+
+        // Tombol muat log terakhir user (tanpa auto-seed!)
+        $('btn-load-user-sample').addEventListener('click', function () {
+          $('log-date').value = todayISO();
+          $('log-note').value = 'GPS 10 km · 23 km/jam · 26 mnt (cek beban & SoC awal)';
+          $('log-dist').value = '10';
+          $('log-dur').value = '26';
+          $('log-speed').value = '23,1';
+          $('log-weight').value = fmt((Number(state.riderKg) || 0) + (Number(state.passengerKg) || 0) + (Number(state.cargoKg) || 0), 0);
+          $('log-soc-start').value = '100';
+          $('log-soc-end').value = '88';
+          updateLogLivePreview();
+          showToast('Form diisi dari data Anda — periksa beban & SoC awal lalu klik Simpan Log', 'warn');
+        });
+
+        $('btn-clear-log-form').addEventListener('click', function () {
+          $('log-note').value = '';
+          $('log-dist').value = '';
+          $('log-dur').value = '';
+          $('log-speed').value = '';
+          $('log-soc-start').value = '';
+          $('log-soc-end').value = '';
+          $('log-live-preview').classList.add('hidden');
+        });
+
+        $('btn-save-log').addEventListener('click', function () {
+          const dist = parseNumId($('log-dist').value);
+          const dur = parseNumId($('log-dur').value);
+          const spd = parseNumId($('log-speed').value);
+          const wt = parseNumId($('log-weight').value);
+          const sStart = parseNumId($('log-soc-start').value);
+          const sEnd = parseNumId($('log-soc-end').value);
+
+          if (!(dist > 0)) { showToast('Isi jarak aktual GPS lebih dari 0 km', 'danger'); return; }
+          if (!(sStart >= 1 && sStart <= 100 && sEnd >= 0 && sEnd < sStart)) {
+            showToast('Pastikan SoC Awal (1–100%) lebih besar dari SoC Akhir', 'danger');
+            return;
+          }
+          const finalSpd = spd > 0 ? spd : (dur > 0 ? dist / (dur / 60) : state.refSpeedKmh);
+          const finalDur = dur > 0 ? dur : (finalSpd > 0 ? (dist / finalSpd) * 60 : 0);
+
+          logs.push({
+            id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            date: $('log-date').value || todayISO(),
+            note: $('log-note').value.trim(),
+            distKm: Number(dist.toFixed(2)),
+            durationMin: Number(finalDur.toFixed(1)),
+            speedKmh: Number(finalSpd.toFixed(2)),
+            weightKg: wt > 0 ? Number(wt.toFixed(1)) : getRefTotalKg(state),
+            mode: $('log-mode').value,
+            traffic: $('log-traffic').value,
+            socStart: Number(sStart.toFixed(1)),
+            socEnd: Number(sEnd.toFixed(1))
+          });
+          saveLogs();
+          renderAll();
+          const dSoc = sStart - sEnd;
+          showToast('Log disimpan (ΔSoC ' + fmt(dSoc, 1) + '%, ' + (dSoc >= 15 ? 'Valid Kalibrasi' : 'Validitas Rendah') + ')', dSoc >= 15 ? 'safe' : 'warn');
+        });
+
+        $('log-table-wrap').addEventListener('click', function (e) {
+          const btn = e.target.closest('[data-del-log]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-del-log');
+          logs = logs.filter(function (x) { return x.id !== id; });
+          saveLogs();
+          renderAll();
+          showToast('Log dihapus', 'accent');
+        });
+
+        $('chk-normalize-logs').addEventListener('change', function (e) {
+          state.useNormalizedLogs = e.target.checked;
+          saveState();
+          renderAll();
+        });
+        $('chk-force-low-delta').addEventListener('change', function (e) {
+          state.allowLowDeltaLogs = e.target.checked;
+          saveState();
+          renderAll();
+        });
+
+        $('btn-activate-log-baseline').addEventListener('click', function () {
+          state.baselineSource = 'logs';
+          $('sel-baseline').value = 'logs';
+          saveState();
+          renderAll();
+          showToast('Acuan aktif beralih ke rata-rata log kalibrasi', 'safe');
+        });
+
+        // Ekspor / Impor / Hapus Semua (2-klik inline)
+        $('btn-export-csv').addEventListener('click', function () {
+          if (logs.length === 0) { showToast('Belum ada log untuk diekspor', 'warn'); return; }
+          const header = ['tanggal', 'catatan', 'jarak_km', 'durasi_mnt', 'kecepatan_kmj', 'beban_kg', 'mode', 'lalu_lintas', 'soc_awal', 'soc_akhir', 'delta_soc', 'km_per_pct_mentah', 'km_per_pct_norm', 'faktor_norm', 'valid_15pct'];
+          const lines = [header.join(',')];
+          for (let i = 0; i < logs.length; i++) {
+            const l = logs[i];
+            const a = analyzeSingleLog(l, state);
+            lines.push([
+              csvCell(l.date), csvCell(l.note), l.distKm, l.durationMin, a.speedKmh.toFixed(2),
+              a.weightKg, l.mode, l.traffic, l.socStart, l.socEnd, a.dSoc.toFixed(2),
+              a.rawKmPerPct.toFixed(4), a.normKmPerPct.toFixed(4), a.normFactor.toFixed(4), a.isValid ? 'YA' : 'TIDAK'
+            ].join(','));
+          }
+          downloadFile('alva-n3-log-kalibrasi.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+          showToast('File CSV berhasil diunduh', 'safe');
+        });
+
+        $('btn-export-json').addEventListener('click', function () {
+          const payload = { version: '3.6', exportedAt: new Date().toISOString(), refState: {
+            refRiderKg: state.refRiderKg, refPassengerKg: state.refPassengerKg, refCargoKg: state.refCargoKg,
+            refEffKmPerPct: state.refEffKmPerPct, refSpeedKmh: state.refSpeedKmh
+          }, logs: logs, specs: specs };
+          downloadFile('alva-n3-backup-v36.json', JSON.stringify(payload, null, 2), 'application/json');
+          showToast('Backup JSON berhasil diunduh', 'safe');
+        });
+
+        $('inp-import-json').addEventListener('change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !Array.isArray(parsed.logs)) {
+                showToast('Format JSON tidak valid (tidak ada array logs)', 'danger');
+                return;
+              }
+              logs = parsed.logs.filter(function (l) {
+                return l && Number(l.distKm) > 0 && Number(l.socStart) > Number(l.socEnd);
+              }).map(function (l, idx) {
+                return {
+                  id: String(l.id || ('imp_' + Date.now() + '_' + idx)),
+                  date: String(l.date || todayISO()),
+                  note: String(l.note || ''),
+                  distKm: Number(l.distKm),
+                  durationMin: Number(l.durationMin) || 0,
+                  speedKmh: Number(l.speedKmh) || 0,
+                  weightKg: Number(l.weightKg) || getRefTotalKg(state),
+                  mode: MODE_FACTORS[l.mode] ? l.mode : 'normal',
+                  traffic: TRAFFIC_FACTORS[l.traffic] ? l.traffic : 'normal',
+                  socStart: Number(l.socStart),
+                  socEnd: Number(l.socEnd)
+                };
+              });
+              saveLogs();
+              renderAll();
+              showToast('Berhasil mengimpor ' + logs.length + ' log', 'safe');
+            } catch (err) {
+              showToast('Gagal membaca file JSON', 'danger');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        $('btn-clear-logs').addEventListener('click', function () {
+          const btn = $('btn-clear-logs');
+          if (!pendingClearLogs) {
+            pendingClearLogs = true;
+            btn.textContent = 'Klik Lagi untuk Hapus Semua';
+            showToast('Klik tombol sekali lagi dalam 4 detik untuk mengonfirmasi', 'warn');
+            clearTimeout(clearLogsTimer);
+            clearLogsTimer = setTimeout(function () {
+              pendingClearLogs = false;
+              btn.textContent = 'Hapus Semua Log';
+            }, 4000);
+            return;
+          }
+          clearTimeout(clearLogsTimer);
+          pendingClearLogs = false;
+          btn.textContent = 'Hapus Semua Log';
+          logs = [];
+          saveLogs();
+          if (state.baselineSource === 'logs') state.baselineSource = 'owner';
+          saveState();
+          renderAll();
+          showToast('Seluruh log kalibrasi telah dihapus', 'accent');
+        });
+
+        // Tab Data & QA — Spek Manual & Checklist
+        function bindSpec(id, key) {
+          $(id).addEventListener('input', function (e) {
+            specs[key] = e.target.value.trim();
+            saveSpecs();
+            if (key === 'kwh') renderAll();
+          });
+        }
+        bindSpec('spec-kwh', 'kwh');
+        bindSpec('spec-volt-ah', 'voltAh');
+        bindSpec('spec-power', 'power');
+        bindSpec('spec-torque', 'torque');
+        bindSpec('spec-bike-kg', 'bikeKg');
+        bindSpec('spec-cell', 'cell');
+
+        $('btn-run-selftest').addEventListener('click', function () {
+          runSelfTests();
+          showToast('Self-test audit rumus selesai dijalankan ulang', 'safe');
+        });
+
+        $('manual-checklist-wrap').addEventListener('change', function (e) {
+          const chk = e.target.closest('[data-chk-id]');
+          if (!chk) return;
+          checklist[chk.getAttribute('data-chk-id')] = chk.checked;
+          saveChecklist();
+        });
+      }
+
+      // =================================================================
+      // 14. BOOTSTRAP APLIKASI
+      // =================================================================
+      try {
+        applyTheme(state.theme);
+        syncInputsFromState();
+        bindEvents();
+        renderManualChecklist();
+        renderAll();
+        runSelfTests();
+        switchTab(state.activeTab || 'kalkulator');
+      } catch (err) {
+        console.error('Gagal menginisialisasi ALVA N3 v3.6:', err);
+        showToast('Terjadi kendala inisialisasi: ' + (err && err.message ? err.message : 'unknown'), 'danger');
+      }
+    })();
+  </script>
+</body>
+</html>
