@@ -8,11 +8,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ALVA N3" />
-  <meta name="description" content="Kalkulator estimasi konsumsi baterai motor listrik ALVA N3 Next Gen untuk harian Jabodetabek, acuan 0,80 km/% @ 135 kg, model Kurva U kecepatan, simulasi waktu charge, kalibrasi GPS, dan integrasi Google Maps 3 mode." />
+  <meta name="description" content="Kalkulator estimasi konsumsi baterai motor listrik ALVA N3 Next Gen untuk harian Jabodetabek, perekam Trip GPS HP mandiri (Go/Stop), acuan 0,80 km/% @ 135 kg, model Kurva U kecepatan, simulasi waktu charge, kalibrasi GPS, dan integrasi Google Maps 3 mode." />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070B14'/%3E%3Crect x='10' y='10' width='44' height='44' rx='12' fill='%2322D3EE'/%3E%3Cpolygon points='35 16 20 35 32 35 29 48 44 29 32 29' fill='%23062129'/%3E%3C/svg%3E" />
-  <title>ALVA N3 Next Gen — Kalkulator Baterai Jabodetabek (v3.8 + Charge)</title>
+  <title>ALVA N3 Next Gen — Trip GPS &amp; Kalkulator Baterai (v3.9)</title>
   <style>
     /* =====================================================================
        DESIGN TOKENS — COCKPIT EV MODERN v1 (100% INLINE, TANPA CDN)
@@ -204,7 +204,7 @@
     .icon-btn:active { transform: scale(0.95); }
     .icon-btn:hover { border-color: var(--accent); }
 
-    /* Desktop top pill nav / Mobile bottom sticky bar (5 tab bersih) */
+    /* Desktop top pill nav / Mobile bottom sticky bar (6 tab rapi) */
     .nav-tabs {
       position: fixed;
       bottom: 0;
@@ -212,13 +212,13 @@
       right: 0;
       z-index: 45;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       background: var(--nav-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-      gap: 4px;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      gap: 2px;
     }
 
     .tab-btn {
@@ -226,14 +226,14 @@
       background: transparent;
       color: var(--text-muted);
       border-radius: 12px;
-      padding: 7px 4px;
+      padding: 7px 2px;
       min-height: 48px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 0.69rem;
+      font-size: 0.64rem;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.18s ease, color 0.18s ease;
@@ -458,6 +458,16 @@
     .kpi-range {
       font-size: 0.71rem;
       color: var(--text-muted);
+    }
+
+    /* Tombol Besar GO / STOP di Tab Trip */
+    .btn-trip-hero {
+      width: 100%;
+      min-height: 58px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border-radius: 14px;
     }
 
     /* =====================================================================
@@ -855,9 +865,9 @@
       }
       .tab-btn {
         flex-direction: row;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         min-height: 44px;
-        gap: 7px;
+        gap: 6px;
       }
       .grid-2 { grid-template-columns: repeat(2, 1fr); }
       .grid-3 { grid-template-columns: repeat(3, 1fr); }
@@ -892,7 +902,7 @@
         </div>
         <div class="brand-text">
           <h1>ALVA N3 Next Gen</h1>
-          <p id="header-subtitle">v3.8 · Acuan 0,80 km/% @ 135 kg</p>
+          <p id="header-subtitle">v3.9 · Acuan 0,80 km/% @ 135 kg</p>
         </div>
       </div>
       <div class="header-actions">
@@ -916,10 +926,17 @@
   <div id="toast-container" role="status" aria-live="polite"></div>
 
   <!-- ===================================================================
-       NAVIGASI 5 TAB BERSIH
+       NAVIGASI 6 TAB (TAB 1 = TRIP GPS MANDIRI GO/STOP)
        =================================================================== -->
   <nav class="nav-tabs" aria-label="Navigasi utama">
-    <button type="button" class="tab-btn active" data-tab="kalkulator">
+    <button type="button" class="tab-btn active" data-tab="trip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polygon points="10 8 16 12 10 16 10 8"></polygon>
+      </svg>
+      <span>Trip</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="kalkulator">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="2" y="7" width="16" height="10" rx="2"></rect>
         <line x1="22" y1="11" x2="22" y2="13"></line>
@@ -938,7 +955,7 @@
         <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"></path>
         <circle cx="12" cy="10" r="3"></circle>
       </svg>
-      <span>Google Maps</span>
+      <span>Maps</span>
     </button>
     <button type="button" class="tab-btn" data-tab="fisika">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -963,9 +980,60 @@
   <main class="container">
 
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-         TAB 1: KALKULATOR
+         TAB 1 (DEFAULT): TRIP GPS HP MANDIRI (GO / STOP)
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-    <section id="tab-kalkulator" class="tab-panel active">
+    <section id="tab-trip" class="tab-panel active">
+      <div class="card hero-card" id="card-gps-recorder">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Perekam Trip GPS HP (Go / Stop)</h2>
+            <p class="card-sub">Langsung tekan GO saat berangkat — melacak jarak, durasi, &amp; kecepatan dari GPS HP Anda.</p>
+          </div>
+          <span class="badge badge-muted" id="trip-rec-badge">Siap</span>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="kpi-box" style="padding:16px; text-align:center;">
+            <span class="kpi-label">Jarak GPS</span>
+            <span class="kpi-val mono" style="color:var(--accent); font-size:2rem;" id="trip-rec-dist">0,00 km</span>
+            <span class="kpi-range mono" id="trip-rec-pts">0 titik terekam</span>
+          </div>
+          <div class="kpi-box" style="padding:16px; text-align:center;">
+            <span class="kpi-label">Durasi</span>
+            <span class="kpi-val mono" style="color:var(--safe); font-size:2rem;" id="trip-rec-dur">00:00</span>
+            <span class="kpi-range" id="trip-rec-status">Menunggu GO</span>
+          </div>
+          <div class="kpi-box" style="padding:16px; text-align:center;">
+            <span class="kpi-label">Kecepatan Rata²</span>
+            <span class="kpi-val mono" style="color:var(--warn); font-size:2rem;" id="trip-rec-spd">0,0 km/j</span>
+            <span class="kpi-range mono" id="trip-rec-acc">Akurasi: —</span>
+          </div>
+        </div>
+
+        <div id="trip-rec-coords" class="alert-box hidden" style="margin-bottom:14px; font-size:0.78rem;"></div>
+
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <button type="button" class="btn btn-primary btn-trip-hero" id="btn-trip-go">
+            GO · Mulai Rekam GPS
+          </button>
+          <button type="button" class="btn btn-danger btn-trip-hero hidden" id="btn-trip-stop">
+            STOP &amp; Isi ke Form Log
+          </button>
+          <button type="button" class="btn hidden" id="btn-trip-reset">
+            Reset Perekam GPS
+          </button>
+        </div>
+
+        <p class="hint" style="margin-top:12px;">
+          Tips PWA: Jaga layar HP tetap menyala atau jangan tutup paksa browser selama perjalanan agar pelacakan GPS tidak dihentikan oleh sistem HP. Setelah tekan <strong>STOP</strong>, hasil jarak, durasi, kecepatan, &amp; koordinat otomatis masuk ke tab <strong>Kalibrasi</strong> — Anda tinggal isi sisa baterai.
+        </p>
+      </div>
+    </section>
+
+    <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+         TAB 2: KALKULATOR
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
+    <section id="tab-kalkulator" class="tab-panel">
       <div class="calc-layout">
         <!-- KOLOM KANAN (STICKY DI DESKTOP) -->
         <div class="sticky-col">
@@ -1239,7 +1307,7 @@
     </section>
 
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-         TAB BARU: CHARGE (KALKULATOR PENGISIAN)
+         TAB 3: CHARGE (KALKULATOR PENGISIAN)
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <section id="tab-charge" class="tab-panel">
       <div class="card">
@@ -1340,7 +1408,7 @@
     </section>
 
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-         TAB 2: GOOGLE MAPS (3 MODE DINAMIS AMAN)
+         TAB 4: GOOGLE MAPS (3 MODE DINAMIS AMAN)
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <section id="tab-gmaps" class="tab-panel">
       <div class="alert-box alert-warn">
@@ -1461,7 +1529,7 @@
     </section>
 
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-         TAB 3: FISIKA
+         TAB 5: FISIKA
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <section id="tab-fisika" class="tab-panel">
       <div class="card">
@@ -1525,7 +1593,7 @@
     </section>
 
     <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-         TAB 4: KALIBRASI
+         TAB 6: KALIBRASI
          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
     <section id="tab-kalibrasi" class="tab-panel">
       <!-- ATUR ACUAN PEMILIK -->
@@ -1579,7 +1647,7 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Catat Log Perjalanan Aktual (Berbasis Kecepatan)</h2>
-            <p class="card-sub">Isi jarak GPS &amp; durasi agar kecepatan rata-rata serta normalisasi fisika terhitung otomatis.</p>
+            <p class="card-sub">Isi jarak GPS &amp; durasi (atau otomatis dari tab Trip) lalu masukkan SoC.</p>
           </div>
         </div>
 
@@ -1733,7 +1801,7 @@
   </main>
 
   <footer class="app-footer">
-    ALVA N3 Next Gen — Kalkulator Baterai Jabodetabek (v3.8 + Charge · Mandiri Offline, tanpa CDN eksternal).<br />
+    ALVA N3 Next Gen — Trip GPS &amp; Kalkulator Baterai Jabodetabek (v3.9 · Mandiri Offline, tanpa CDN eksternal).<br />
     Seluruh prediksi selalu berupa rentang estimasi (Min — Perkiraan — Maks), bukan jaminan mutlak jarak tempuh.
   </footer>
 
@@ -1754,7 +1822,7 @@
         gmapsKey: 'alva_n3_v35_gmaps_key'
       };
 
-      const VALID_TABS = ['kalkulator', 'charge', 'gmaps', 'fisika', 'kalibrasi'];
+      const VALID_TABS = ['trip', 'kalkulator', 'charge', 'gmaps', 'fisika', 'kalibrasi'];
 
       const CHARGER_LIST = [
         { watt: 200, label: '200W', desc: 'Portable' },
@@ -1788,13 +1856,13 @@
       }
 
       // =================================================================
-      // 2. DEFAULT STATE (TANPA PRESET KM/RUTE, ACUAN 0,80 km/% @ 135 kg)
+      // 2. DEFAULT STATE (TAB DEFAULT = 'trip', ACUAN 0,80 km/% @ 135 kg)
       // =================================================================
       function getDefaultState() {
         return {
-          schemaVersion: '3.8',
+          schemaVersion: '3.9',
           theme: 'dark',
-          activeTab: 'kalkulator',
+          activeTab: 'trip',
           // Acuan empiris pemilik
           refRiderKg: 90,
           refPassengerKg: 40,
@@ -1931,7 +1999,7 @@
       }
 
       // =================================================================
-      // 4. STATE INISIALISASI (migrasi aman: data v3.6/v3.7 tetap utuh)
+      // 4. STATE INISIALISASI (migrasi aman: data v3.6–v3.8 tetap utuh)
       // =================================================================
       let state = Object.assign(getDefaultState(), storageGet(KEYS.state, {}));
       const prevVer = parseFloat(state.schemaVersion || '0');
@@ -1944,10 +2012,13 @@
         state.refSpeedKmh = 40;
         state.allowLowDeltaLogs = false;
       }
-      if (VALID_TABS.indexOf(state.activeTab) === -1) {
-        state.activeTab = 'kalkulator';
+      if (!Number.isFinite(prevVer) || prevVer < 3.9) {
+        state.activeTab = 'trip';
       }
-      state.schemaVersion = '3.8';
+      if (VALID_TABS.indexOf(state.activeTab) === -1) {
+        state.activeTab = 'trip';
+      }
+      state.schemaVersion = '3.9';
       storageSet(KEYS.state, state);
 
       let logs = storageGet(KEYS.logs, []);
@@ -1968,12 +2039,91 @@
       let gmapsDirectionsService = null;
       let gmapsDirectionsRenderer = null;
 
+      // State Perekam Trip GPS HP (Go / Stop)
+      let tripRec = {
+        active: false,
+        watchId: null,
+        timerId: null,
+        startTimeMs: 0,
+        endTimeMs: 0,
+        totalDistKm: 0,
+        pointsCount: 0,
+        lastLat: null,
+        lastLng: null,
+        startCoord: '',
+        endCoord: '',
+        lastAccM: null
+      };
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function fmtMMSS(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function renderTripRecorderUI() {
+        const elapsedMs = tripRec.active
+          ? (Date.now() - tripRec.startTimeMs)
+          : (tripRec.endTimeMs > tripRec.startTimeMs ? tripRec.endTimeMs - tripRec.startTimeMs : 0);
+        const elapsedHours = elapsedMs / 3600000;
+        const avgSpd = (elapsedHours > 0.0005 && tripRec.totalDistKm > 0) ? (tripRec.totalDistKm / elapsedHours) : 0;
+
+        $('trip-rec-dist').textContent = fmt(tripRec.totalDistKm, 2) + ' km';
+        $('trip-rec-pts').textContent = tripRec.pointsCount + ' titik terekam';
+        $('trip-rec-dur').textContent = fmtMMSS(elapsedMs);
+        $('trip-rec-spd').textContent = fmt(avgSpd, 1) + ' km/j';
+        $('trip-rec-acc').textContent = tripRec.lastAccM !== null ? ('Akurasi: ±' + Math.round(tripRec.lastAccM) + ' m') : 'Akurasi: —';
+
+        const badge = $('trip-rec-badge');
+        const statusEl = $('trip-rec-status');
+        if (tripRec.active) {
+          badge.className = 'badge badge-safe';
+          badge.textContent = 'Merekam GPS';
+          statusEl.textContent = 'Sedang berjalan';
+        } else if (tripRec.endTimeMs > 0) {
+          badge.className = 'badge badge-accent';
+          badge.textContent = 'Selesai';
+          statusEl.textContent = 'Masuk ke Form Log';
+        } else {
+          badge.className = 'badge badge-muted';
+          badge.textContent = 'Siap';
+          statusEl.textContent = 'Menunggu GO';
+        }
+
+        const coordsBox = $('trip-rec-coords');
+        if (tripRec.startCoord || tripRec.endCoord) {
+          coordsBox.classList.remove('hidden');
+          coordsBox.innerHTML =
+            '<strong>Awal:</strong> <span class="mono">' + esc(tripRec.startCoord || '—') + '</span>' +
+            (tripRec.endCoord ? '<br /><strong>Akhir:</strong> <span class="mono">' + esc(tripRec.endCoord) + '</span>' : '');
+        } else {
+          coordsBox.classList.add('hidden');
+        }
+
+        $('btn-trip-go').classList.toggle('hidden', tripRec.active);
+        $('btn-trip-stop').classList.toggle('hidden', !tripRec.active);
+        $('btn-trip-reset').classList.toggle('hidden', tripRec.active || (tripRec.pointsCount === 0 && tripRec.endTimeMs === 0));
+      }
+
       function saveState() { storageSet(KEYS.state, state); }
       function saveLogs() { storageSet(KEYS.logs, logs); }
       function saveSpecs() { storageSet(KEYS.specs, specs); }
 
       // =================================================================
-      // 5. MESIN HITUNG FISIKA v3.8 (ANTI DOUBLE-COUNT KETAT + KURVA U)
+      // 5. MESIN HITUNG FISIKA v3.9 (ANTI DOUBLE-COUNT KETAT + KURVA U)
       // =================================================================
       function getRefTotalKg(s) {
         const r = Math.max(0, Number(s.refRiderKg) || 0);
@@ -2246,7 +2396,7 @@
       }
 
       function switchTab(tabId) {
-        const safeTab = VALID_TABS.indexOf(tabId) !== -1 ? tabId : 'kalkulator';
+        const safeTab = VALID_TABS.indexOf(tabId) !== -1 ? tabId : 'trip';
         state.activeTab = safeTab;
         const buttons = document.querySelectorAll('.tab-btn');
         for (let i = 0; i < buttons.length; i++) {
@@ -2526,12 +2676,12 @@
       }
 
       // =================================================================
-      // 8. RENDER UTAMA UI (5 TAB)
+      // 8. RENDER UTAMA UI (6 TAB)
       // =================================================================
       function renderAll() {
         const res = calculate(state, logs, specs);
 
-        $('header-subtitle').textContent = 'v3.8 · Acuan ' + fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg';
+        $('header-subtitle').textContent = 'v3.9 · Acuan ' + fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg';
         $('header-baseline-badge').textContent = fmt(res.baselineEff, 2) + ' km/% @ ' + fmt(res.refTotalKg, 0) + ' kg';
 
         const CIRC = 2 * Math.PI * 82;
@@ -3605,6 +3755,119 @@
           $('log-live-preview').classList.add('hidden');
         });
 
+        // Event Perekam Trip GPS HP (Go / Stop)
+        $('btn-trip-go').addEventListener('click', function () {
+          if (!navigator.geolocation) {
+            showToast('Browser ini tidak mendukung GPS HP', 'danger');
+            return;
+          }
+          tripRec.active = true;
+          tripRec.startTimeMs = Date.now();
+          tripRec.endTimeMs = 0;
+          tripRec.totalDistKm = 0;
+          tripRec.pointsCount = 0;
+          tripRec.lastLat = null;
+          tripRec.lastLng = null;
+          tripRec.startCoord = '';
+          tripRec.endCoord = '';
+          tripRec.lastAccM = null;
+
+          if (tripRec.timerId) clearInterval(tripRec.timerId);
+          tripRec.timerId = setInterval(renderTripRecorderUI, 1000);
+
+          try {
+            tripRec.watchId = navigator.geolocation.watchPosition(
+              function (pos) {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                const acc = pos.coords.accuracy;
+                tripRec.lastAccM = acc;
+                const coordStr = lat.toFixed(5) + ',' + lng.toFixed(5);
+
+                if (!tripRec.startCoord) {
+                  tripRec.startCoord = coordStr;
+                }
+                tripRec.endCoord = coordStr;
+
+                // Abaikan lonjakan GPS ekstrem (> 100 m) agar jarak tetap akurat
+                if (acc && acc > 100 && tripRec.pointsCount > 0) {
+                  renderTripRecorderUI();
+                  return;
+                }
+
+                if (tripRec.lastLat !== null && tripRec.lastLng !== null) {
+                  const stepKm = haversineKm(tripRec.lastLat, tripRec.lastLng, lat, lng);
+                  // Filter drift kecil saat berhenti (< 8 meter)
+                  if (stepKm >= 0.008) {
+                    tripRec.totalDistKm += stepKm;
+                    tripRec.lastLat = lat;
+                    tripRec.lastLng = lng;
+                    tripRec.pointsCount += 1;
+                  }
+                } else {
+                  tripRec.lastLat = lat;
+                  tripRec.lastLng = lng;
+                  tripRec.pointsCount = 1;
+                }
+                renderTripRecorderUI();
+              },
+              function (err) {
+                showToast('Kendala GPS: ' + (err.message || 'Pastikan izin lokasi aktif'), 'warn');
+              },
+              { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
+            );
+          } catch (err) {
+            showToast('Gagal memulai pelacakan GPS', 'danger');
+          }
+
+          renderTripRecorderUI();
+          showToast('Pelacakan GPS HP dimulai! Selamat berkendara.', 'safe');
+        });
+
+        $('btn-trip-stop').addEventListener('click', function () {
+          if (tripRec.watchId !== null && navigator.geolocation) {
+            navigator.geolocation.clearWatch(tripRec.watchId);
+            tripRec.watchId = null;
+          }
+          if (tripRec.timerId) {
+            clearInterval(tripRec.timerId);
+            tripRec.timerId = null;
+          }
+          tripRec.active = false;
+          tripRec.endTimeMs = Date.now();
+          renderTripRecorderUI();
+
+          const durMin = Math.max(0.1, (tripRec.endTimeMs - tripRec.startTimeMs) / 60000);
+          const distKm = Number(tripRec.totalDistKm.toFixed(2));
+          const spdKmh = durMin > 0 ? (distKm / (durMin / 60)) : 0;
+
+          $('log-date').value = todayISO();
+          $('log-dist').value = fmt(distKm, 2);
+          $('log-dur').value = fmt(durMin, 1);
+          $('log-speed').value = fmt(spdKmh, 1);
+          if (!$('log-note').value.trim()) {
+            $('log-note').value = 'GPS HP ' + (tripRec.startCoord ? tripRec.startCoord : '') + (tripRec.endCoord ? ' → ' + tripRec.endCoord : '');
+          }
+          updateLogLivePreview();
+          switchTab('kalibrasi');
+          showToast('Trip selesai! Jarak & durasi masuk ke Form Log — tinggal isi SoC.', 'safe');
+          setTimeout(function () { $('log-soc-start').focus(); }, 250);
+        });
+
+        $('btn-trip-reset').addEventListener('click', function () {
+          tripRec.startTimeMs = 0;
+          tripRec.endTimeMs = 0;
+          tripRec.totalDistKm = 0;
+          tripRec.pointsCount = 0;
+          tripRec.lastLat = null;
+          tripRec.lastLng = null;
+          tripRec.startCoord = '';
+          tripRec.endCoord = '';
+          tripRec.lastAccM = null;
+          renderTripRecorderUI();
+          showToast('Perekam GPS direset', 'accent');
+        });
+
         $('btn-save-log').addEventListener('click', function () {
           const dist = parseNumId($('log-dist').value);
           const dur = parseNumId($('log-dur').value);
@@ -3688,11 +3951,11 @@
         });
 
         $('btn-export-json').addEventListener('click', function () {
-          const payload = { version: '3.8', exportedAt: new Date().toISOString(), refState: {
+          const payload = { version: '3.9', exportedAt: new Date().toISOString(), refState: {
             refRiderKg: state.refRiderKg, refPassengerKg: state.refPassengerKg, refCargoKg: state.refCargoKg,
             refEffKmPerPct: state.refEffKmPerPct, refSpeedKmh: state.refSpeedKmh
           }, logs: logs, specs: specs };
-          downloadFile('alva-n3-backup-v38.json', JSON.stringify(payload, null, 2), 'application/json');
+          downloadFile('alva-n3-backup-v39.json', JSON.stringify(payload, null, 2), 'application/json');
           showToast('Backup JSON berhasil diunduh', 'safe');
         });
 
@@ -3768,10 +4031,10 @@
         syncInputsFromState();
         bindEvents();
         renderAll();
-        switchTab(state.activeTab || 'kalkulator');
+        switchTab(state.activeTab || 'trip');
         registerServiceWorker();
       } catch (err) {
-        console.error('Gagal menginisialisasi ALVA N3 v3.8:', err);
+        console.error('Gagal menginisialisasi ALVA N3 v3.9:', err);
         showToast('Terjadi kendala inisialisasi: ' + (err && err.message ? err.message : 'unknown'), 'danger');
       }
     })();
