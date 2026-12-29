@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alva-n3-pwa-v48';
+const CACHE_NAME = 'alva-n3-pwa-v49';
 const APP_SHELL = [
   './',
   './index.html',
