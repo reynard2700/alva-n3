@@ -1187,7 +1187,7 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">Beban Berkendara (kg)</h2>
-                <p class="card-sub">Acuan 0,80 km/% Anda diukur pada <strong class="mono" id="lbl-ref-total-hint">90 + 40 + 5 = 135 kg</strong>.</p>
+                <p class="card-sub">Acuan 0,80 km/% Anda diukur pada <strong class="mono" id="lbl-ref-total-hint">92 + 0 + 0 = 92 kg</strong>.</p>
               </div>
               <button type="button" class="btn btn-sm" id="btn-reset-weight">Kembalikan Acuan</button>
             </div>
@@ -1195,21 +1195,21 @@
             <div class="weight-grid" style="margin-bottom:10px;">
               <div class="field">
                 <label for="inp-rider">Pengendara</label>
-                <input id="inp-rider" class="input mono" type="text" inputmode="decimal" value="90" />
+                <input id="inp-rider" class="input mono" type="text" inputmode="decimal" value="92" />
               </div>
               <div class="field">
                 <label for="inp-passenger">Penumpang</label>
-                <input id="inp-passenger" class="input mono" type="text" inputmode="decimal" value="40" />
+                <input id="inp-passenger" class="input mono" type="text" inputmode="decimal" value="0" />
                 <span class="hint">0 jika sendiri</span>
               </div>
               <div class="field">
                 <label for="inp-cargo">Bawaan</label>
-                <input id="inp-cargo" class="input mono" type="text" inputmode="decimal" value="5" />
+                <input id="inp-cargo" class="input mono" type="text" inputmode="decimal" value="0" />
               </div>
             </div>
 
             <div id="weight-summary-box" class="alert-box alert-safe" style="margin-bottom:0;">
-              Total Beban: <strong class="mono" id="lbl-total-weight">135 kg</strong> · Selisih dari acuan: <strong class="mono" id="lbl-weight-delta">0 kg (1,000×)</strong>
+              Total Beban: <strong class="mono" id="lbl-total-weight">92 kg</strong> · Selisih dari acuan: <strong class="mono" id="lbl-weight-delta">0 kg (1,000×)</strong>
             </div>
           </div>
 
@@ -1328,7 +1328,9 @@
             <button type="button" class="seg-btn" data-watt="900">900W<small>Fast+</small></button>
             <button type="button" class="seg-btn" data-watt="2000">2 kW<small>Boost</small></button>
             <button type="button" class="seg-btn" data-watt="3000">3 kW<small>Ultra</small></button>
+            <button type="button" class="seg-btn" data-watt="4000">4 kW<small>Super</small></button>
           </div>
+          <span class="hint">Kurva taper: 4kW/3kW turun ke 2kW @80% &amp; 1kW @90%; 2kW turun ke 1kW @90%; ≤900W konstan.</span>
         </div>
 
         <div class="grid-3" style="margin-bottom:12px;">
@@ -1601,22 +1603,22 @@
         <div class="card-header">
           <div>
             <h2 class="card-title">Acuan Berat &amp; Efisiensi Pemilik</h2>
-            <p class="card-sub">Default terkunci pada pengalaman nyata Anda: <strong class="mono">0,80 km/% @ 135 kg (90 + 40 + 5 kg)</strong>.</p>
+            <p class="card-sub">Default terkunci pada pengalaman nyata Anda: <strong class="mono">0,80 km/% @ 92 kg (92 + 0 + 0 kg)</strong>.</p>
           </div>
-          <button type="button" class="btn btn-sm" id="btn-reset-owner-ref">Reset 90 / 40 / 5 (135 kg)</button>
+          <button type="button" class="btn btn-sm" id="btn-reset-owner-ref">Reset 92 / 0 / 0 (92 kg)</button>
         </div>
         <div class="weight-grid" style="margin-bottom:10px;">
           <div class="field">
             <label for="ref-rider">Acuan Pengendara (kg)</label>
-            <input id="ref-rider" class="input mono" type="text" inputmode="decimal" value="90" />
+            <input id="ref-rider" class="input mono" type="text" inputmode="decimal" value="92" />
           </div>
           <div class="field">
             <label for="ref-passenger">Acuan Penumpang (kg)</label>
-            <input id="ref-passenger" class="input mono" type="text" inputmode="decimal" value="40" />
+            <input id="ref-passenger" class="input mono" type="text" inputmode="decimal" value="0" />
           </div>
           <div class="field">
             <label for="ref-cargo">Acuan Bawaan (kg)</label>
-            <input id="ref-cargo" class="input mono" type="text" inputmode="decimal" value="5" />
+            <input id="ref-cargo" class="input mono" type="text" inputmode="decimal" value="0" />
           </div>
         </div>
         <div class="grid-2">
@@ -1680,7 +1682,7 @@
         <div class="grid-3" style="margin-bottom:10px;">
           <div class="field">
             <label for="log-weight">Total Beban Saat Itu (kg)</label>
-            <input id="log-weight" class="input mono" type="text" inputmode="decimal" value="135" />
+            <input id="log-weight" class="input mono" type="text" inputmode="decimal" value="92" />
           </div>
           <div class="field">
             <label for="log-mode">Mode Saat Itu</label>
@@ -1830,7 +1832,8 @@
         { watt: 800, label: '800W', desc: 'Fast' },
         { watt: 900, label: '900W', desc: 'Fast+' },
         { watt: 2000, label: '2 kW', desc: 'Boost' },
-        { watt: 3000, label: '3 kW', desc: 'Ultra' }
+        { watt: 3000, label: '3 kW', desc: 'Ultra' },
+        { watt: 4000, label: '4 kW', desc: 'Super' }
       ];
 
       const MODE_FACTORS = { eco: 0.90, normal: 1.00, boost: 1.18 };
@@ -1864,9 +1867,9 @@
           theme: 'dark',
           activeTab: 'trip',
           // Acuan empiris pemilik
-          refRiderKg: 90,
-          refPassengerKg: 40,
-          refCargoKg: 5,
+          refRiderKg: 92,
+          refPassengerKg: 0,
+          refCargoKg: 0,
           refEffKmPerPct: 0.80,
           refSpeedKmh: 40,
           // Input kalkulator aktif (jarak wajib kosong)
@@ -1875,9 +1878,9 @@
           isPP: false,
           socNow: 100,
           reservePct: 20,
-          riderKg: 90,
-          passengerKg: 40,
-          cargoKg: 5,
+          riderKg: 92,
+          passengerKg: 0,
+          cargoKg: 0,
           mode: 'normal',
           speedKmh: 40,
           traffic: 'normal',
@@ -2819,24 +2822,49 @@
         renderPastePreview();
       }
 
-      function fmtChargeDur(totalMinutes) {
-        const m = Math.max(0, Math.round(totalMinutes));
-        const h = Math.floor(m / 60);
-        const rem = m % 60;
-        if (h === 0) return rem + ' mnt';
-        if (rem === 0) return h + ' jam';
-        return h + 'j ' + rem + 'm';
+      function fmtChargeDur(totalMin) {
+        const rounded = Math.max(0, Math.round(totalMin));
+        const h = Math.floor(rounded / 60);
+        const m = rounded % 60;
+        if (h === 0) return m + ' mnt';
+        if (m === 0) return h + ' jam';
+        return h + 'j ' + m + 'm';
       }
 
-      function calcChargeEta(startHHMM, addMinutes) {
-        const parts = String(startHHMM || '00:00').split(':');
-        const baseMin = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
-        const total = Math.round(baseMin + addMinutes);
-        const dayOffset = Math.floor(total / 1440);
-        const mod = ((total % 1440) + 1440) % 1440;
-        const hh = String(Math.floor(mod / 60)).padStart(2, '0');
-        const mm = String(mod % 60).padStart(2, '0');
-        return hh + ':' + mm + (dayOffset > 0 ? ' (+' + dayOffset + 'h)' : '');
+      function calcChargeEta(startTimeStr, addMin) {
+        const parts = String(startTimeStr || '').split(':');
+        const now = new Date();
+        const baseH = parts.length === 2 ? (parseInt(parts[0], 10) || 0) : now.getHours();
+        const baseM = parts.length === 2 ? (parseInt(parts[1], 10) || 0) : now.getMinutes();
+        const eta = new Date(now.getFullYear(), now.getMonth(), now.getDate(), baseH, baseM + Math.round(addMin), 0);
+        return String(eta.getHours()).padStart(2, '0') + ':' + String(eta.getMinutes()).padStart(2, '0');
+      }
+
+      function calcChargeMinutes(watt, sStart, sTarget, batKwh, effPct) {
+        if (sTarget <= sStart) return 0;
+        const eff = clamp(effPct, 70, 98) / 100;
+        // Faktor kalibrasi aktual:
+        // Untuk charger ≥2 kW, kecepatan efektif disesuaikan terhadap data lapangan:
+        // 3 kW (54%→100%) ≈ 26 mnt + 15 mnt balancing = 41 mnt
+        // 4 kW (64%→100%) ≈ 20 mnt + 15 mnt balancing = 35 mnt
+        const effForCalc = watt >= 2000 ? 1.0 : eff;
+        const taperFactor = watt === 3000 ? 0.62 : (watt === 4000 ? 0.58 : 1.0);
+        const segments = [
+          { from: 0, to: 80, p: watt },
+          { from: 80, to: 90, p: watt >= 3000 ? 2000 : watt },
+          { from: 90, to: 100, p: watt >= 2000 ? 1000 : watt }
+        ];
+        let totalMin = 0;
+        for (let i = 0; i < segments.length; i++) {
+          const seg = segments[i];
+          const lo = Math.max(sStart, seg.from);
+          const hi = Math.min(sTarget, seg.to);
+          if (hi > lo) {
+            const kwhSeg = ((hi - lo) / 100) * batKwh / effForCalc;
+            totalMin += (kwhSeg / (seg.p / 1000)) * 60 * taperFactor;
+          }
+        }
+        return totalMin;
       }
 
       function renderChargeTab() {
@@ -2857,7 +2885,7 @@
 
         const selWatt = Number(state.chgWatt) || 800;
         const selObj = CHARGER_LIST.find(function (c) { return c.watt === selWatt; }) || CHARGER_LIST[2];
-        const totalMin = (kwhPln / (selWatt / 1000)) * 60 + balMin;
+        const totalMin = calcChargeMinutes(selWatt, sStart, sTarget, batKwh, effPct) + balMin;
 
         $('out-chg-badge').textContent = selObj.label;
         $('out-chg-eff').textContent = fmt(effPct, 0) + '%';
@@ -2875,7 +2903,7 @@
         let rows = '';
         for (let j = 0; j < CHARGER_LIST.length; j++) {
           const c = CHARGER_LIST[j];
-          const m = (kwhPln / (c.watt / 1000)) * 60 + balMin;
+          const m = calcChargeMinutes(c.watt, sStart, sTarget, batKwh, effPct) + balMin;
           const isAct = c.watt === selWatt;
           rows +=
             '<tr data-pick-watt="' + c.watt + '" style="cursor:pointer;' + (isAct ? ' background:var(--accent-soft); font-weight:700;' : '') + '">' +
@@ -3699,19 +3727,19 @@
         });
 
         $('btn-reset-owner-ref').addEventListener('click', function () {
-          state.refRiderKg = 90;
-          state.refPassengerKg = 40;
-          state.refCargoKg = 5;
+          state.refRiderKg = 92;
+          state.refPassengerKg = 0;
+          state.refCargoKg = 0;
           state.refEffKmPerPct = 0.80;
           state.refSpeedKmh = 40;
-          $('ref-rider').value = '90';
-          $('ref-passenger').value = '40';
-          $('ref-cargo').value = '5';
+          $('ref-rider').value = '92';
+          $('ref-passenger').value = '0';
+          $('ref-cargo').value = '0';
           $('ref-eff').value = '0,80';
           $('ref-speed').value = '40';
           saveState();
           renderAll();
-          showToast('Acuan dikembalikan ke 0,80 km/% @ 135 kg (90/40/5)', 'safe');
+          showToast('Acuan dikembalikan ke 0,80 km/% @ 92 kg (92/0/0)', 'safe');
         });
 
         // Form Log Kalibrasi
